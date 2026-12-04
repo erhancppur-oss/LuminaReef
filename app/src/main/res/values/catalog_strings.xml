@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Fish -->
+    <string name="fish_goldfish">Goldfish</string>
+    <string name="fish_neon">Neon Tetra</string>
+    <string name="fish_guppy">Guppy</string>
+    <string name="fish_danio">Zebra Danio</string>
+    <string name="fish_clown">Clownfish</string>
+    <string name="fish_angel">Angelfish</string>
+    <string name="fish_betta">Betta</string>
+    <string name="fish_corydoras">Corydoras</string>
+    <string name="fish_tang">Blue Tang</string>
+    <string name="fish_rainbow">Rainbowfish</string>
+    <string name="fish_koi">Koi</string>
+    <string name="fish_seahorse">Seahorse</string>
+    <string name="fish_discus">Discus</string>
+    <string name="fish_butterfly">Butterflyfish</string>
+    <string name="fish_puffer">Pufferfish</string>
+    <string name="fish_jelly">Moon Jellyfish</string>
+    <string name="fish_gramma">Royal Gramma</string>
+    <string name="fish_lion">Lionfish</string>
+    <string name="fish_mandarin">Mandarinfish</string>
+    <string name="fish_axolotl">Axolotl</string>
+    <string name="fish_lantern">Lanternfish</string>
+    <string name="fish_spirit_koi">Spirit Koi</string>
+
+    <string name="fact_goldfish">Goldfish can recognise their owners and remember things for months, not three seconds.</string>
+    <string name="fact_neon">The blue stripe of a neon tetra helps the school stay together in dark rainforest rivers.</string>
+    <string name="fact_guppy">A guppy\'s colourful tail is its way of saying hello. Every male has a unique pattern.</string>
+    <string name="fact_danio">Zebra danios are tiny speedsters and can regrow fins, even parts of their heart.</string>
+    <string name="fact_clown">Clownfish live safely among the stinging arms of sea anemones thanks to a special slime coat.</string>
+    <string name="fact_angel">Angelfish glide like kites. Pairs stay together and take turns guarding their eggs.</string>
+    <string name="fact_betta">Bettas breathe air from the surface with a special organ called the labyrinth.</string>
+    <string name="fact_corydoras">Corydoras are tiny bottom cleaners and sometimes wink by rolling their eyes down.</string>
+    <string name="fact_tang">Blue tangs can change their colour from bright blue to deep purple when they are excited.</string>
+    <string name="fact_rainbow">Rainbowfish get more colourful as they grow, shimmering differently in every light.</string>
+    <string name="fact_koi">Koi can live for more than fifty years. In Japan they are a symbol of patience and luck.</string>
+    <string name="fact_seahorse">Seahorse dads carry the babies. They swim upright and hold on to plants with their tails.</string>
+    <string name="fact_discus">Discus parents feed their babies with a special milky coating on their skin.</string>
+    <string name="fact_butterfly">The dark spot near a butterflyfish\'s tail looks like an eye to confuse hungry visitors.</string>
+    <string name="fact_puffer">Pufferfish puff up by gulping water. Some draw beautiful circles in the sand to impress others.</string>
+    <string name="fact_jelly">Moon jellyfish have no brain, no heart and no bones, yet they have drifted the oceans for 500 million years.</string>
+    <string name="fact_gramma">Royal grammas often swim upside down under ledges, as if the ceiling were the floor.</string>
+    <string name="fact_lion">A lionfish\'s long fins are like a feathery cloak that slowly ripples in the current.</string>
+    <string name="fact_mandarin">Mandarinfish are among the very few animals with truly blue colour made by their own cells.</string>
+    <string name="fact_axolotl">Axolotls never really grow up and can regrow legs, tail and even parts of their brain.</string>
+    <string name="fact_lantern">Lanternfish make their own light. Every night billions of them rise towards the surface.</string>
+    <string name="fact_spirit_koi">Legends say a koi that swims up a waterfall becomes a dragon. This one is halfway there.</string>
+
+    <!-- Decor -->
+    <string name="decor_rock_round">River Stones</string>
+    <string name="decor_rock_stack">Stone Stack</string>
+    <string name="decor_rock_arch">Rock Arch</string>
+    <string name="decor_driftwood">Driftwood</string>
+    <string name="decor_shells">Seashells</string>
+    <string name="decor_coral_branch">Branch Coral</string>
+    <string name="decor_coral_brain">Brain Coral</string>
+    <string name="decor_sea_fan">Sea Fan</string>
+    <string name="decor_anemone">Sea Anemone</string>
+    <string name="decor_tube_coral">Tube Coral</string>
+    <string name="decor_air_stone">Air Stone</string>
+    <string name="decor_chest">Treasure Chest</string>
+    <string name="decor_amphora">Ancient Amphora</string>
+    <string name="decor_castle">Castle</string>
+    <string name="decor_shipwreck">Shipwreck</string>
+    <string name="decor_bridge">Stone Bridge</string>
+    <string name="decor_diver">Diver Helmet</string>
+    <string name="decor_temple">Sunken Temple</string>
+    <string name="decor_lighthouse">Lighthouse</string>
+    <string name="decor_crystal">Glow Crystal</string>
+    <string name="decor_kelp">Kelp</string>
+    <string name="decor_eelgrass">Eelgrass</string>
+    <string name="decor_fern">Java Fern</string>
+    <string name="decor_ludwigia">Red Ludwigia</string>
+    <string name="decor_moss_ball">Moss Ball</string>
+    <string name="decor_lily">Water Lily</string>
+    <string name="decor_lotus">Lotus</string>
+    <string name="decor_glow_grass">Glow Grass</string>
+
+    <!-- Substrates / water -->
+    <string name="sub_sand">Golden Sand</string>
+    <string name="sub_gravel">River Gravel</string>
+    <string name="sub_black_sand">Black Sand</string>
+    <string name="sub_pebbles">Candy Pebbles</string>
+    <string name="sub_coral_sand">Coral Sand</string>
+    <string name="water_lagoon">Lagoon</string>
+    <string name="water_ocean">Open Ocean</string>
+    <string name="water_river">Clear River</string>
+    <string name="water_amazon">Amazon Blackwater</string>
+    <string name="water_abyss">Midnight Abyss</string>
+
+    <!-- Sounds -->
+    <string name="snd_rain">Rain</string>
+    <string name="snd_thunder">Thunder</string>
+    <string name="snd_bubbles">Bubbles</string>
+    <string name="snd_ocean">Ocean Waves</string>
+    <string name="snd_waterfall">Waterfall</string>
+    <string name="snd_forest">Forest</string>
+    <string name="snd_fire">Fireplace</string>
+    <string name="snd_crickets">Summer Night</string>
+    <string name="snd_white">White Noise</string>
+    <string name="snd_pink">Pink Noise</string>
+    <string name="snd_brown">Brown Noise</string>
+    <string name="snd_piano">Dream Piano</string>
+    <string name="snd_ambient">Ambient Pads</string>
+    <string name="snd_lofi">Lo-fi Beats</string>
+    <string name="snd_bowls">Singing Bowls</string>
+    <string name="snd_harp">Lullaby Harp</string>
+</resources>
