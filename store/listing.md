@@ -2,7 +2,7 @@
 
 Package: `com.maximasoft.luminareef` · Type: App · Category: Lifestyle (alt: Health & Fitness) · Contains ads: Yes · In-app purchases: Yes · Target audience: 13+
 Privacy policy: https://erhancppur-oss.github.io/LuminaReef/privacy.html
-Art: `store/icon-512.png`, `store/feature-1024x500.png`, `store/screenshots/*.png` (2160×1080, landscape)
+Art: `store/icon-512.png`, `store/feature-1024x500.png`, `store/screenshots/*.png` (1920×1080, 16:9 landscape)
 In-app products (one-time): `remove_ads` "Remove Ads", `premium_pack` "Premium Pack" (all premium items + no ads)
 Data safety: Device or other IDs, approximate location (from IP), app interactions and diagnostics are collected by the AdMob SDK for advertising/analytics; purchase history via Google Play Billing. Nothing else leaves the device. Encrypted in transit. No account, so no deletion request is needed.
 Foreground service: mediaPlayback – plays the user's chosen relaxing sounds in the background with notification controls and a sleep timer.

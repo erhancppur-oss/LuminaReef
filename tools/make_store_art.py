@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Builds the Google Play art in store/: feature-1024x500.png and screenshots/ (2:1 landscape, captioned).
+"""Builds the Google Play art in store/: feature-1024x500.png and screenshots/ (16:9 landscape, captioned).
 
 Run:  sh tools/capture.sh   (emulator, debug build)  then  python tools/make_store_art.py
 """
@@ -28,6 +28,13 @@ SHOTS = [
 def crop21(im):
     w, h = im.size
     tw = min(w, h * 2)
+    x = (w - tw) // 2
+    return im.crop((x, 0, x + tw, h))
+
+
+def crop169(im):
+    w, h = im.size
+    tw = min(w, h * 16 // 9)
     x = (w - tw) // 2
     return im.crop((x, 0, x + tw, h))
 
@@ -79,7 +86,7 @@ def main():
     out = os.path.join(STORE, 'screenshots')
     os.makedirs(out, exist_ok=True)
     for i, (name, t, s) in enumerate(SHOTS, 1):
-        im = crop21(Image.open(os.path.join(RAW, name + '.png')).convert('RGB'))
+        im = crop169(Image.open(os.path.join(RAW, name + '.png')).convert('RGB'))
         caption(im, t, s).save(os.path.join(out, '%02d_%s.png' % (i, name.split('_', 1)[1])))
     feature()
     print('store art done')
