@@ -156,7 +156,7 @@ def main():
     for n in ('ic_launcher.xml', 'ic_launcher_round.xml'):
         open(os.path.join(any_dir, n), 'w').write(xml)
     os.makedirs(STORE, exist_ok=True)
-    legacy.convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(STORE, 'icon_512.png'))
+    legacy.convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(STORE, 'icon-512.png'))
     print('icon done')
 
 

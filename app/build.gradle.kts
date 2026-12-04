@@ -49,11 +49,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Real AdMob ids are filled in once the AdMob app exists (override with -PADMOB_*).
-            manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
-            buildConfigField("String", "AD_BANNER", "\"${prop("ADMOB_BANNER", "ca-app-pub-3940256099942544/6300978111")}\"")
-            buildConfigField("String", "AD_INTERSTITIAL", "\"${prop("ADMOB_INTERSTITIAL", "ca-app-pub-3940256099942544/1033173712")}\"")
-            buildConfigField("String", "AD_REWARDED", "\"${prop("ADMOB_REWARDED", "ca-app-pub-3940256099942544/5224354917")}\"")
+            // Real AdMob ids of the "Lumina Reef" AdMob app (override with -PADMOB_*).
+            manifestPlaceholders["admobAppId"] = prop("ADMOB_APP_ID", "ca-app-pub-1210933263813150~1988485929")
+            buildConfigField("String", "AD_BANNER", "\"${prop("ADMOB_BANNER", "ca-app-pub-1210933263813150/9819533622")}\"")
+            buildConfigField("String", "AD_INTERSTITIAL", "\"${prop("ADMOB_INTERSTITIAL", "ca-app-pub-1210933263813150/1738250668")}\"")
+            buildConfigField("String", "AD_REWARDED", "\"${prop("ADMOB_REWARDED", "ca-app-pub-1210933263813150/6934737021")}\"")
             if (keystorePropsFile.exists()) signingConfig = signingConfigs.getByName("release")
         }
     }
