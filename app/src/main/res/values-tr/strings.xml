@@ -142,4 +142,18 @@
     <string name="start_sleep">Uykuyu başlat</string>
     <string name="good_night">İyi geceler</string>
     <string name="wake_up">Durdur</string>
+    <string name="mood_label">Ruh hali</string>
+    <string name="mood_hungry">Aç</string>
+    <string name="mood_content">Memnun</string>
+    <string name="mood_full">Tok ve mutlu</string>
+    <string name="mood_sleepy">Uykulu</string>
+    <string name="fish_name_hint">Bir isim ver</string>
+    <string name="rarity_common">Yaygın</string>
+    <string name="rarity_rare">Nadir</string>
+    <string name="rarity_epic">Epik</string>
+    <string name="rarity_legendary">Efsanevi</string>
+    <string name="photo">Fotoğraf</string>
+    <string name="photo_saved">Fotoğraf galeriye kaydedildi</string>
+    <string name="photo_failed">Fotoğraf kaydedilemedi</string>
+    <string name="tip_long_press">İpucu: tanışmak için bir balığa basılı tut, cama vurmak için suya basılı tut</string>
 </resources>

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Grain
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Settings
@@ -102,6 +103,8 @@ fun ReefApp(vm: ReefViewModel) {
     val context = LocalContext.current
     val settings by vm.settings.collectAsState()
     val dailyAvailable by vm.dailyAvailable.collectAsState()
+    val inspect by vm.inspect.collectAsState()
+    var flashAt by remember { mutableLongStateOf(0L) }
 
     // events -> snackbars / dialogs
     LaunchedEffect(Unit) {
@@ -152,7 +155,10 @@ fun ReefApp(vm: ReefViewModel) {
         AquariumSurface(vm, holder, interactive = screen == Screen.HOME || screen == Screen.SLEEP) { lastTouch = System.currentTimeMillis() }
 
         AnimatedVisibility(screen == Screen.HOME && hudVisible && !splash, enter = fadeIn(tween(400)), exit = fadeOut(tween(900))) {
-            HomeHud(vm, dailyAvailable, onDaily = { showDaily = true }, onOpen = {
+            HomeHud(vm, dailyAvailable, onDaily = { showDaily = true }, onPhoto = {
+                flashAt = System.currentTimeMillis()
+                holder.view?.capture { bmp -> vm.savePhoto(bmp) }
+            }, onOpen = {
                 screen = it
                 if (it == Screen.EDIT) vm.beginEdit()
                 if (it == Screen.TANKS) holder.view?.capture { bmp -> vm.refreshThumb(bmp) }
@@ -173,11 +179,30 @@ fun ReefApp(vm: ReefViewModel) {
             }
         }
 
+        // camera flash for photo mode
+        if (flashAt > 0L) {
+            val a = remember { androidx.compose.animation.core.Animatable(0f) }
+            LaunchedEffect(flashAt) { a.snapTo(0.55f); a.animateTo(0f, tween(450)) }
+            Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = a.value)))
+        }
+
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
 
         if (splash) SplashScreen(onDone = { splash = false })
         if (!splash && showDaily) DailyRewardDialog(vm) { showDaily = false }
         levelUp?.let { LevelUpDialog(it) { levelUp = null } }
+        inspect?.let { com.maximasoft.luminareef.ui.screens.FishInfoDialog(vm, it) { vm.closeInspect() } }
+    }
+
+    // one-time tip about the new long-press gestures
+    LaunchedEffect(splash) {
+        if (splash) return@LaunchedEffect
+        val prefs = context.getSharedPreferences("tips", android.content.Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("long_press", false)) {
+            delay(9000)
+            prefs.edit().putBoolean("long_press", true).apply()
+            snack.showSnackbar(context.getString(R.string.tip_long_press))
+        }
     }
 
     // first daily reward prompt pops up by itself once per day
@@ -209,11 +234,17 @@ private fun AquariumSurface(vm: ReefViewModel, holder: AquaHolder, interactive: 
                 Modifier
                     .fillMaxSize()
                     .pointerInput(Unit) {
-                        detectTapGestures { p ->
-                            onTouch()
-                            val h = size.height.toFloat()
-                            vm.feed(p.x / h)
-                        }
+                        detectTapGestures(
+                            onTap = { p ->
+                                onTouch()
+                                vm.feed(p.x / size.height.toFloat())
+                            },
+                            onLongPress = { p ->
+                                onTouch()
+                                val h = size.height.toFloat()
+                                vm.longPress(p.x / h, p.y / h)
+                            },
+                        )
                     }
                     .pointerInput(Unit) {
                         detectDragGestures { change, _ ->
@@ -228,7 +259,7 @@ private fun AquariumSurface(vm: ReefViewModel, holder: AquaHolder, interactive: 
 }
 
 @Composable
-private fun HomeHud(vm: ReefViewModel, dailyAvailable: Boolean, onDaily: () -> Unit, onOpen: (Screen) -> Unit) {
+private fun HomeHud(vm: ReefViewModel, dailyAvailable: Boolean, onDaily: () -> Unit, onPhoto: () -> Unit, onOpen: (Screen) -> Unit) {
     val progress by vm.progress.collectAsState()
     val settings by vm.settings.collectAsState()
     val engine by vm.engine.collectAsState()
@@ -258,6 +289,7 @@ private fun HomeHud(vm: ReefViewModel, dailyAvailable: Boolean, onDaily: () -> U
                 Weather.SNOW -> Icons.Rounded.Grain
                 Weather.RAYS -> Icons.Rounded.LightMode
             }
+            RoundAction(Icons.Rounded.PhotoCamera, stringResource(R.string.photo), size = 42.dp, onClick = onPhoto)
             RoundAction(todIcon, stringResource(todLabel(settings.timeOfDay)), size = 42.dp) { vm.cycleTimeOfDay() }
             RoundAction(wIcon, stringResource(weatherLabel(settings.weather)), size = 42.dp) { vm.cycleWeather() }
             if (engine.layers.isNotEmpty()) {

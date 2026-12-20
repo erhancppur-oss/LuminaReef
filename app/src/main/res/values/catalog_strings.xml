@@ -106,4 +106,10 @@
     <string name="snd_lofi">Lo-fi Beats</string>
     <string name="snd_bowls">Singing Bowls</string>
     <string name="snd_harp">Lullaby Harp</string>
+    <string name="snd_whales">Whale Song</string>
+    <string name="snd_chimes">Wind Chimes</string>
+    <string name="water_coral_sea">Coral Sea</string>
+    <string name="water_glacier">Glacier Melt</string>
+    <string name="sub_volcanic">Volcanic Gravel</string>
+    <string name="sub_aragonite">Aragonite Sand</string>
 </resources>

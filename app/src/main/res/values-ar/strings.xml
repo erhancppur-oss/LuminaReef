@@ -142,4 +142,18 @@
     <string name="start_sleep">ابدأ النوم</string>
     <string name="good_night">تصبح على خير</string>
     <string name="wake_up">إيقاف</string>
+    <string name="mood_label">المزاج</string>
+    <string name="mood_hungry">جائع</string>
+    <string name="mood_content">راضٍ</string>
+    <string name="mood_full">شبعان وسعيد</string>
+    <string name="mood_sleepy">نعسان</string>
+    <string name="fish_name_hint">أعطه اسمًا</string>
+    <string name="rarity_common">شائع</string>
+    <string name="rarity_rare">نادر</string>
+    <string name="rarity_epic">ملحمي</string>
+    <string name="rarity_legendary">أسطوري</string>
+    <string name="photo">صورة</string>
+    <string name="photo_saved">تم حفظ الصورة في المعرض</string>
+    <string name="photo_failed">تعذر حفظ الصورة</string>
+    <string name="tip_long_press">نصيحة: اضغط مطولًا على سمكة للتعرف عليها، أو على الماء للنقر على الزجاج</string>
 </resources>

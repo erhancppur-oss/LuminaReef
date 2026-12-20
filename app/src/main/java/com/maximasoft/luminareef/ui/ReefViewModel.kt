@@ -248,6 +248,44 @@ class ReefViewModel @Inject constructor(
     fun feed(xWorld: Float) = scene.post { it.dropFood(xWorld) }
     fun touch(xWorld: Float, yWorld: Float) = scene.post { it.touch(xWorld, yWorld) }
 
+    /** What the fish inspector shows. */
+    data class FishInfo(val fish: TankFish, val species: com.maximasoft.luminareef.domain.model.Species, val full: Float, val rest: Float)
+
+    private val _inspect = MutableStateFlow<FishInfo?>(null)
+    val inspect: StateFlow<FishInfo?> = _inspect.asStateFlow()
+
+    /** Long press: open the fish under the finger, or knock on the glass if there is none. */
+    fun longPress(xWorld: Float, yWorld: Float) = scene.post { sc ->
+        val uid = sc.pickFish(xWorld, yWorld)
+        if (uid < 0) { sc.startle(xWorld, yWorld); return@post }
+        val sim = sc.fishByUid(uid) ?: return@post
+        val full = sim.full
+        val rest = sim.rest
+        viewModelScope.launch {
+            val tf = _tank.value?.fish?.firstOrNull { it.uid == uid } ?: return@launch
+            _inspect.value = FishInfo(tf, sim.sp, full, rest)
+        }
+    }
+
+    fun closeInspect() { _inspect.value = null }
+
+    fun renameFish(uid: Long, name: String) {
+        val a = _tank.value ?: return
+        val clean = name.trim().take(20)
+        val updated = a.copy(fish = a.fish.map { if (it.uid == uid) it.copy(name = clean) else it })
+        _tank.value = updated
+        scene.post { it.setAquarium(updated) }
+        _inspect.value = _inspect.value?.let { it.copy(fish = it.fish.copy(name = clean)) }
+        if (beforeEdit == null) viewModelScope.launch { aquariums.save(updated) }
+    }
+
+    /** Photo mode: saves a clean frame of the reef (no UI) to the gallery. */
+    fun savePhoto(bmp: Bitmap) = viewModelScope.launch {
+        val ok = withContext(Dispatchers.IO) { runCatching { PhotoSaver.save(app, bmp) }.getOrDefault(false) }
+        _events.emit(UiEvent.Message(if (ok) R.string.photo_saved else R.string.photo_failed))
+        if (ok) addXp(3)
+    }
+
     fun beginEdit() {
         beforeEdit = _tank.value
         scene.feedingEnabled = false

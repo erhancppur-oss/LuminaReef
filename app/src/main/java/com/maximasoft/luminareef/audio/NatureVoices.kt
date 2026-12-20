@@ -372,3 +372,63 @@ class CricketsVoice(sr: Int) : Voice(sr) {
         }
     }
 }
+
+/** Distant whale song: slow gliding moans over a deep underwater hush. */
+class WhaleVoice(sr: Int) : Voice(sr) {
+    override val reverbSend = 0.85f
+    private val rng = Rng(4410)
+    private val hush = BrownNoise(Rng(4411))
+    private val hushLp = Svf(sr, 180f, 0.5f)
+    private val swell = Drift(Rng(4412), sr, 6f)
+    private var gap = (sr * 2.5f).toInt()
+    private var callLen = 0
+    private var callPos = 0
+    private var f0 = 0f
+    private var f1 = 0f
+    private var f2 = 0f
+    private var ph = 0f
+    private var ph2 = 0f
+    private var vib = 0f
+    private var pan = 0.5f
+    private var gain = 0f
+    private val formant = Svf(sr, 600f, 2.5f)
+    private var fCounter = 0
+
+    private fun newCall() {
+        callLen = (sr * rng.range(2.2f, 4.5f)).toInt()
+        callPos = 0
+        val base = rng.range(110f, 260f)
+        f0 = base
+        f1 = base * rng.range(0.55f, 1.9f)
+        f2 = base * rng.range(0.6f, 1.4f)
+        pan = rng.range(0.2f, 0.8f)
+        gain = rng.range(0.16f, 0.26f)
+    }
+
+    override fun render(l: FloatArray, r: FloatArray, n: Int) {
+        val dt = 1f / sr
+        for (i in 0 until n) {
+            hushLp.process(hush.next())
+            val bed = hushLp.low * (0.55f + 0.25f * swell.next())
+            var s = 0f
+            if (callLen > 0) {
+                val t = callPos / callLen.toFloat()
+                // three-point glide: rise or fall, then settle
+                val f = if (t < 0.5f) f0 + (f1 - f0) * (t * 2f) else f1 + (f2 - f1) * ((t - 0.5f) * 2f)
+                vib += dt * 5.2f
+                val freq = f * (1f + 0.012f * Dsp.sin1(vib))
+                ph += freq * dt; if (ph >= 1f) ph -= 1f
+                ph2 += freq * 2.01f * dt; if (ph2 >= 1f) ph2 -= 1f
+                val env = (t / 0.18f).coerceAtMost(1f) * ((1f - t) / 0.35f).coerceAtMost(1f)
+                val raw = Dsp.sin1(ph) + 0.45f * Dsp.sin1(ph2) + 0.2f * Dsp.tri1(ph)
+                if (fCounter-- <= 0) { formant.set(freq * 2.5f + 300f, 2.2f); fCounter = 64 }
+                formant.process(raw)
+                s = (raw * 0.6f + formant.band * 0.5f) * env * env * gain
+                callPos++
+                if (callPos >= callLen) { callLen = 0; gap = (sr * rng.range(3f, 9f)).toInt() }
+            } else if (gap-- <= 0) newCall()
+            l[i] = (bed + s * (1.2f - pan)) * 0.4f
+            r[i] = (bed + s * (0.2f + pan)) * 0.4f
+        }
+    }
+}

@@ -198,6 +198,8 @@ class AquaRenderer(private val scene: AquaScene) : GLSurfaceView.Renderer {
         for (f in scene.fish) items.add(Item(f.z, f, null))
         items.sortBy { it.z }
 
+        drawShadows()
+
         val glowK = scene.night
         // glow halos behind glowing things at night (additive)
         if (glowK > 0.05f) {
@@ -244,6 +246,7 @@ class AquaRenderer(private val scene: AquaScene) : GLSurfaceView.Renderer {
         GLES20.glUniform3f(loc(p, "uFogColor"), fogR * scene.ambR, fogG * scene.ambG, fogB * scene.ambB)
         val caus = 0.55f * scene.light * (1f - scene.rain * 0.5f)
         GLES20.glUniform1f(loc(p, "uCaus"), caus)
+        GLES20.glUniform1f(loc(p, "uAbsorb"), 1f - scene.night * 0.5f)
 
         val aUv = GLES20.glGetAttribLocation(p, "aUv")
         GLES20.glEnableVertexAttribArray(aUv)
@@ -255,6 +258,44 @@ class AquaRenderer(private val scene: AquaScene) : GLSurfaceView.Renderer {
             if (f != null) drawFish(p, f) else drawDecor(p, it.decor!!)
         }
         GLES20.glDisableVertexAttribArray(aUv)
+    }
+
+    /**
+     * Soft shadows: fish cast a blurred patch on the sand (larger and fainter the higher they swim),
+     * and every floor ornament gets a contact shadow so it sits in the substrate.
+     * Multiplicative blend: dest *= (1 - shadow).
+     */
+    private fun drawShadows() {
+        val strength = (0.42f * (0.35f + 0.65f * scene.light) * (1f - scene.rain * 0.35f)).coerceIn(0f, 0.5f)
+        if (strength < 0.02f) return
+        GLES20.glBlendFunc(GLES20.GL_ZERO, GLES20.GL_ONE_MINUS_SRC_COLOR)
+        val p = haloProg
+        GLES20.glUseProgram(p)
+        GLES20.glUniform2f(loc(p, "uWorld"), scene.w, 1f)
+        bindUnitQuad(p)
+        GLES20.glUniform3f(loc(p, "uColor"), 1f, 1f, 1f)
+        for (d in scene.decor) {
+            if (d.kind.anchor == Anchor.SURFACE) continue
+            val r = Geometry.decorRect(d.kind, d.placed, scene.w)
+            GLES20.glUniform2f(loc(p, "uCenter"), r[0] + parallax(d.placed.z), r[1] + r[3] * 0.48f)
+            GLES20.glUniform2f(loc(p, "uSize"), r[2] * 1.15f, max(0.025f, r[3] * 0.16f))
+            GLES20.glUniform1f(loc(p, "uAlpha"), strength * 1.1f)
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        }
+        val sunX = 0.06f + scene.sunset * 0.05f
+        for (f in scene.fish) {
+            val (fw, fh) = f.dims()
+            val floorY = 0.865f + f.z * 0.09f
+            val height = (floorY - f.y).coerceAtLeast(0f)
+            val spread = 1f + height * 2.6f
+            val a = strength * (1f - height * 0.8f).coerceIn(0.22f, 1f) * (if (f.sp.style == SwimStyle.DRIFT) 0.5f else 1f)
+            GLES20.glUniform2f(loc(p, "uCenter"), f.x + parallax(f.z) + height * sunX, floorY)
+            GLES20.glUniform2f(loc(p, "uSize"), fw * 0.95f * spread, max(0.018f, fh * 0.35f) * (0.6f + 0.4f * spread))
+            GLES20.glUniform1f(loc(p, "uAlpha"), a)
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        }
+        GLES20.glDisableVertexAttribArray(GLES20.glGetAttribLocation(p, "aUv"))
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
     }
 
     private fun parallax(z: Float) = scene.tiltX * (z - 0.5f) * 0.025f
@@ -371,6 +412,13 @@ class AquaRenderer(private val scene: AquaScene) : GLSurfaceView.Renderer {
             put(scene.tx[i], scene.ty[i], pxPerUnit * 0.02f * (0.5f + l), l * (0.4f + night * 0.8f), 0.5f, 1f, 0.95f, 0f)
         }
         flushParticles(true)
+        // sand puffs, tinted like the substrate
+        for (i in 0 until scene.maxPuff) {
+            val l = scene.pLife[i]
+            if (l <= 0f) continue
+            put(scene.px[i], scene.py[i], pxPerUnit * 0.03f * scene.pSize[i], l * l * 0.35f,
+                scene.subBase[0] * scene.ambR * 0.85f, scene.subBase[1] * scene.ambG * 0.85f, scene.subBase[2] * scene.ambB * 0.85f, 3f)
+        }
         // bubbles
         for (i in 0 until scene.maxBubbles) {
             if (!scene.bAlive[i]) continue

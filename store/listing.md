@@ -92,3 +92,31 @@ Lumina Reef, rahatlatıcı uyku sesleriyle birlikte sakin, özenle hazırlanmı�
 • Tamamen internetsiz çalışır · 14 dil
 
 Lumina Reef ücretsizdir ve yalnızca menü ekranlarında reklam içerir. Reklamları Kaldır ve Premium Paket isteğe bağlı tek seferlik satın alımlardır. Maximasoft tarafından geliştirildi.
+
+## Release notes – 1.1.0 (versionCode 2)
+
+**en-US**
+```
+The Living Reef update:
+• Fish now cast soft shadows on the sand, and colours fade naturally with depth
+• Fish rest at night, swim up to the glass out of curiosity and keep their personal space
+• Hold a fish to meet it: species facts, its mood, and a name you give it
+• Hold the water to tap the glass and watch the fish dart away
+• Photo mode: save a clean picture of your reef to the gallery
+• Moonlight follows the real moon phase
+• New sounds: Whale Song and Wind Chimes
+• New styles: Coral Sea and Glacier Melt water, Volcanic Gravel and Aragonite Sand
+```
+
+**tr-TR**
+```
+Canlı Resif güncellemesi:
+• Balıklar artık kuma yumuşak gölgeler düşürüyor, renkler derinlikle doğal biçimde soluyor
+• Balıklar geceleri dinleniyor, merakla cama yaklaşıyor ve birbirine mesafe bırakıyor
+• Bir balığa basılı tut: tür bilgisi, ruh hali ve ona vereceğin bir isim
+• Cama vurmak için suya basılı tut, balıkların kaçışını izle
+• Fotoğraf modu: resifinin temiz bir fotoğrafını galeriye kaydet
+• Ay ışığı gerçek ay evresini izliyor
+• Yeni sesler: Balina Şarkısı ve Rüzgâr Çanları
+• Yeni stiller: Mercan Denizi ve Buzul suyu, Volkanik Çakıl ve Aragonit Kumu
+```

@@ -142,4 +142,18 @@
     <string name="start_sleep">Avvia sonno</string>
     <string name="good_night">Buonanotte</string>
     <string name="wake_up">Ferma</string>
+    <string name="mood_label">Umore</string>
+    <string name="mood_hungry">Affamato</string>
+    <string name="mood_content">Contento</string>
+    <string name="mood_full">Sazio e felice</string>
+    <string name="mood_sleepy">Assonnato</string>
+    <string name="fish_name_hint">Dagli un nome</string>
+    <string name="rarity_common">Comune</string>
+    <string name="rarity_rare">Rara</string>
+    <string name="rarity_epic">Epica</string>
+    <string name="rarity_legendary">Leggendaria</string>
+    <string name="photo">Foto</string>
+    <string name="photo_saved">Foto salvata nella galleria</string>
+    <string name="photo_failed">Impossibile salvare la foto</string>
+    <string name="tip_long_press">Suggerimento: tieni premuto un pesce per conoscerlo, o l\'acqua per bussare al vetro</string>
 </resources>

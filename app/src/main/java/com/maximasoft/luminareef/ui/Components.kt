@@ -38,6 +38,8 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Piano
+import androidx.compose.material.icons.rounded.Sailing
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Thunderstorm
 import androidx.compose.material.icons.rounded.Water
@@ -167,6 +169,8 @@ fun soundIcon(id: String): ImageVector = when (id) {
     "lofi" -> Icons.Rounded.Headphones
     "bowls" -> Icons.Rounded.SelfImprovement
     "harp" -> Icons.Rounded.MusicNote
+    "whales" -> Icons.Rounded.Sailing
+    "chimes" -> Icons.Rounded.NotificationsActive
     else -> Icons.Rounded.GraphicEq
 }
 

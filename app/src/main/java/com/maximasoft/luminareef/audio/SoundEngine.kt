@@ -167,6 +167,8 @@ class SoundEngine @Inject constructor(@ApplicationContext private val context: C
         "lofi" -> LofiVoice(sr)
         "bowls" -> BowlsVoice(sr)
         "harp" -> HarpVoice(sr)
+        "whales" -> WhaleVoice(sr)
+        "chimes" -> WindChimeVoice(sr)
         else -> null
     }
 

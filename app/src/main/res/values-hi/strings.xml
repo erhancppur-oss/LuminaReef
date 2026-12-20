@@ -142,4 +142,18 @@
     <string name="start_sleep">नींद शुरू करें</string>
     <string name="good_night">शुभ रात्रि</string>
     <string name="wake_up">रोकें</string>
+    <string name="mood_label">मूड</string>
+    <string name="mood_hungry">भूखी</string>
+    <string name="mood_content">संतुष्ट</string>
+    <string name="mood_full">पेट भरा और खुश</string>
+    <string name="mood_sleepy">उनींदी</string>
+    <string name="fish_name_hint">इसे एक नाम दें</string>
+    <string name="rarity_common">सामान्य</string>
+    <string name="rarity_rare">दुर्लभ</string>
+    <string name="rarity_epic">महाकाव्य</string>
+    <string name="rarity_legendary">पौराणिक</string>
+    <string name="photo">फ़ोटो</string>
+    <string name="photo_saved">फ़ोटो गैलरी में सहेजी गई</string>
+    <string name="photo_failed">फ़ोटो सहेजी नहीं जा सकी</string>
+    <string name="tip_long_press">सुझाव: मछली से मिलने के लिए उसे दबाए रखें, काँच थपथपाने के लिए पानी को</string>
 </resources>

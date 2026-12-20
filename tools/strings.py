@@ -152,6 +152,20 @@ sleep_desc|The reef dims to a quiet night, sounds fade out gently at the end. No
 start_sleep|Start sleep|Uykuyu başlat|Schlaf starten|Empezar a dormir|Lancer le sommeil|Avvia sonno|Iniciar sono|Начать сон|ابدأ النوم|नींद शुरू करें|Mulai tidur|睡眠を開始|수면 시작|开始睡眠
 good_night|Good night|İyi geceler|Gute Nacht|Buenas noches|Bonne nuit|Buonanotte|Boa noite|Спокойной ночи|تصبح على خير|शुभ रात्रि|Selamat tidur|おやすみなさい|잘 자요|晚安
 wake_up|Stop|Durdur|Stopp|Detener|Arrêter|Ferma|Parar|Стоп|إيقاف|रोकें|Berhenti|停止|정지|停止
+mood_label|Mood|Ruh hali|Stimmung|Ánimo|Humeur|Umore|Humor|Настроение|المزاج|मूड|Suasana hati|気分|기분|心情
+mood_hungry|Hungry|Aç|Hungrig|Hambriento|Affamé|Affamato|Com fome|Голоден|جائع|भूखी|Lapar|おなかすいた|배고파요|饿了
+mood_content|Content|Memnun|Zufrieden|Contento|Content|Contento|Contente|Доволен|راضٍ|संतुष्ट|Senang|ごきげん|만족|满足
+mood_full|Full and happy|Tok ve mutlu|Satt und glücklich|Lleno y feliz|Repu et heureux|Sazio e felice|Satisfeito e feliz|Сыт и счастлив|شبعان وسعيد|पेट भरा और खुश|Kenyang dan bahagia|満腹でしあわせ|배부르고 행복해요|吃饱了很开心
+mood_sleepy|Sleepy|Uykulu|Schläfrig|Somnoliento|Endormi|Assonnato|Sonolento|Сонный|نعسان|उनींदी|Mengantuk|ねむい|졸려요|困了
+fish_name_hint|Give it a name|Bir isim ver|Gib ihm einen Namen|Ponle un nombre|Donne-lui un nom|Dagli un nome|Dê um nome|Дайте имя|أعطه اسمًا|इसे एक नाम दें|Beri nama|名前をつけよう|이름을 지어 주세요|给它起个名字
+rarity_common|Common|Yaygın|Häufig|Común|Commun|Comune|Comum|Обычная|شائع|सामान्य|Umum|コモン|일반|普通
+rarity_rare|Rare|Nadir|Selten|Rara|Rare|Rara|Rara|Редкая|نادر|दुर्लभ|Langka|レア|희귀|稀有
+rarity_epic|Epic|Epik|Episch|Épica|Épique|Epica|Épica|Эпическая|ملحمي|महाकाव्य|Epik|エピック|에픽|史诗
+rarity_legendary|Legendary|Efsanevi|Legendär|Legendaria|Légendaire|Leggendaria|Lendária|Легендарная|أسطوري|पौराणिक|Legendaris|レジェンド|전설|传说
+photo|Photo|Fotoğraf|Foto|Foto|Photo|Foto|Foto|Фото|صورة|फ़ोटो|Foto|写真|사진|拍照
+photo_saved|Photo saved to your gallery|Fotoğraf galeriye kaydedildi|Foto in der Galerie gespeichert|Foto guardada en la galería|Photo enregistrée dans la galerie|Foto salvata nella galleria|Foto salva na galeria|Фото сохранено в галерею|تم حفظ الصورة في المعرض|फ़ोटो गैलरी में सहेजी गई|Foto disimpan ke galeri|写真をギャラリーに保存しました|사진을 갤러리에 저장했어요|照片已保存到相册
+photo_failed|Couldn't save the photo|Fotoğraf kaydedilemedi|Foto konnte nicht gespeichert werden|No se pudo guardar la foto|Impossible d'enregistrer la photo|Impossibile salvare la foto|Não foi possível salvar a foto|Не удалось сохранить фото|تعذر حفظ الصورة|फ़ोटो सहेजी नहीं जा सकी|Gagal menyimpan foto|写真を保存できませんでした|사진을 저장하지 못했어요|无法保存照片
+tip_long_press|Tip: hold a fish to meet it, hold the water to tap the glass|İpucu: tanışmak için bir balığa basılı tut, cama vurmak için suya basılı tut|Tipp: Halte einen Fisch gedrückt, um ihn kennenzulernen, oder das Wasser, um ans Glas zu klopfen|Consejo: mantén pulsado un pez para conocerlo, o el agua para tocar el cristal|Astuce : appuie longuement sur un poisson pour le découvrir, ou sur l'eau pour tapoter la vitre|Suggerimento: tieni premuto un pesce per conoscerlo, o l'acqua per bussare al vetro|Dica: segure um peixe para conhecê-lo, ou a água para bater no vidro|Совет: удерживайте рыбку, чтобы познакомиться, или воду, чтобы постучать по стеклу|نصيحة: اضغط مطولًا على سمكة للتعرف عليها، أو على الماء للنقر على الزجاج|सुझाव: मछली से मिलने के लिए उसे दबाए रखें, काँच थपथपाने के लिए पानी को|Tips: tahan ikan untuk mengenalnya, tahan air untuk mengetuk kaca|ヒント：魚を長押しで紹介、水を長押しでガラスをノック|팁: 물고기를 길게 눌러 만나 보고, 물을 길게 눌러 유리를 두드려 보세요|提示：长按鱼儿认识它，长按水面轻敲玻璃
 """
 
 

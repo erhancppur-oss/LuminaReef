@@ -200,6 +200,10 @@ void main() {
         col = mix(air / max(uAmbient, vec3(0.2)), col, smoothstep(-0.006, 0.0, sd));
     }
     col += rayCol * smoothstep(0.004, 0.0, abs(sd)) * 0.35;
+    // total internal reflection: just under the surface the water mirrors the tank, a darker shimmering band
+    float tir = smoothstep(0.0, 0.012, sd) * smoothstep(0.07, 0.02, sd);
+    float mirror = 0.5 + 0.5 * sin(p.x * 26.0 + t * 1.3 + sin(p.x * 9.0 - t * 0.7) * 2.0);
+    col = mix(col, col * (0.82 + 0.3 * mirror) + uDeep * 0.08, tir * 0.55 * (0.5 + 0.5 * uLight));
 
     col *= uAmbient;
     col += uFlash * vec3(0.6, 0.7, 0.9) * (1.0 - depth * 0.5);
@@ -271,10 +275,16 @@ uniform float uTime;
 uniform float uAlpha;
 uniform float uHighlight;
 uniform float uFlash;
+uniform float uAbsorb;
 void main() {
     vec4 tex = texture2D(uTex, vUv);
     if (tex.a < 0.004) discard;
     vec3 c = tex.rgb * uAmbient;
+    // water swallows red light first: deeper things look cooler and bluer
+    float dep = clamp((vWorld.y - 0.05) / 0.9, 0.0, 1.0);
+    c *= mix(vec3(1.0), vec3(0.74, 0.92, 1.02), dep * uAbsorb);
+    // soft top light: backs catch the sun, bellies fall into shade
+    c *= 1.0 + 0.12 * uAbsorb * (0.45 - vUv.y);
     float ca = caus2(vWorld, uTime * 0.8);
     c += tex.rgb * ca * uCaus * (1.1 - vUv.y * 0.6);
     c *= 1.0 + 0.18 * uCaus * (0.5 - vUv.y);

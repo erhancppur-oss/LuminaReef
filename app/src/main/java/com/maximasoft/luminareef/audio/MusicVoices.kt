@@ -401,3 +401,34 @@ class ChimeVoice(sr: Int) : Voice(sr) {
     }
     val busy get() = pool.notes.any { it.active }
 }
+
+/** Wind chimes stirred by a slowly changing breeze. */
+class WindChimeVoice(sr: Int) : Voice(sr) {
+    override val reverbSend = 0.55f
+    private val rng = Rng(8080)
+    private val pool = NotePool(sr, 12, 4, floatArrayOf(1f, 2.76f, 5.4f, 8.93f), floatArrayOf(1f, 0.32f, 0.14f, 0.05f))
+    private val breeze = Drift(Rng(8081), sr, 7f)
+    private val air = PinkNoise(Rng(8082))
+    private val airLp = Svf(sr, 700f, 0.5f)
+    private val tubes = intArrayOf(72, 74, 76, 79, 81, 84, 86, 88)
+    private var counter = sr
+    private var wind = 0.5f
+    override fun render(l: FloatArray, r: FloatArray, n: Int) {
+        java.util.Arrays.fill(l, 0, n, 0f)
+        java.util.Arrays.fill(r, 0, n, 0f)
+        for (i in 0 until n) {
+            wind = 0.5f + 0.5f * breeze.next()
+            if (counter-- <= 0) {
+                counter = (sr * rng.range(0.15f, 1.1f) / (0.4f + wind)).toInt()
+                if (rng.chance(0.35f + wind * 0.6f)) {
+                    val k = Math.floorMod(rng.next(), tubes.size)
+                    pool.play(tubes[k].toFloat(), rng.range(0.05f, 0.14f) * (0.5f + wind), rng.range(3.5f, 6f), rng.range(0.15f, 0.85f), detuneCents = rng.range(-8f, 8f), attackSec = 0.002f)
+                }
+            }
+            airLp.process(air.next())
+            val a = airLp.low * 0.08f * wind
+            l[i] = a; r[i] = a
+        }
+        pool.render(l, r, n)
+    }
+}

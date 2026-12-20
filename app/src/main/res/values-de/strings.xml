@@ -142,4 +142,18 @@
     <string name="start_sleep">Schlaf starten</string>
     <string name="good_night">Gute Nacht</string>
     <string name="wake_up">Stopp</string>
+    <string name="mood_label">Stimmung</string>
+    <string name="mood_hungry">Hungrig</string>
+    <string name="mood_content">Zufrieden</string>
+    <string name="mood_full">Satt und glücklich</string>
+    <string name="mood_sleepy">Schläfrig</string>
+    <string name="fish_name_hint">Gib ihm einen Namen</string>
+    <string name="rarity_common">Häufig</string>
+    <string name="rarity_rare">Selten</string>
+    <string name="rarity_epic">Episch</string>
+    <string name="rarity_legendary">Legendär</string>
+    <string name="photo">Foto</string>
+    <string name="photo_saved">Foto in der Galerie gespeichert</string>
+    <string name="photo_failed">Foto konnte nicht gespeichert werden</string>
+    <string name="tip_long_press">Tipp: Halte einen Fisch gedrückt, um ihn kennenzulernen, oder das Wasser, um ans Glas zu klopfen</string>
 </resources>

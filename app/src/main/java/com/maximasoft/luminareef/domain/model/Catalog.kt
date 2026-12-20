@@ -174,6 +174,8 @@ object Catalog {
         Substrate("black_sand", R.string.sub_black_sand, 0xFF2A2A30, 0xFF52525E, 2, UnlockRule.level(2)),
         Substrate("pebbles", R.string.sub_pebbles, 0xFFB7A6D9, 0xFF6FC6C9, 3, UnlockRule.pearls(50, 3)),
         Substrate("coral_sand", R.string.sub_coral_sand, 0xFFF6E3DA, 0xFFE8B6A8, 4, UnlockRule.pearls(60, 4)),
+        Substrate("volcanic", R.string.sub_volcanic, 0xFF3A2C2A, 0xFF8A3B24, 1, UnlockRule.pearls(70, 5)),
+        Substrate("aragonite", R.string.sub_aragonite, 0xFFFFF6EA, 0xFFD9CDBA, 0, UnlockRule.pearls(50, 3)),
     )
 
     val waters: List<WaterStyle> = listOf(
@@ -181,6 +183,8 @@ object Catalog {
         WaterStyle("ocean", R.string.water_ocean, 0xFF3A8DDE, 0xFF071E46),
         WaterStyle("river", R.string.water_river, 0xFF6FCB9F, 0xFF0F3D33, UnlockRule.level(2)),
         WaterStyle("amazon", R.string.water_amazon, 0xFFC9A66B, 0xFF2B1A0C, UnlockRule.pearls(60, 3)),
+        WaterStyle("coral_sea", R.string.water_coral_sea, 0xFF5FE0D0, 0xFF0D3A66, UnlockRule.pearls(70, 4)),
+        WaterStyle("glacier", R.string.water_glacier, 0xFFB8ECF5, 0xFF1E4A6E, UnlockRule.pearls(80, 6)),
         WaterStyle("abyss", R.string.water_abyss, 0xFF3B2D8F, 0xFF05031A, UnlockRule.PREMIUM),
     )
 
@@ -193,6 +197,7 @@ object Catalog {
         SoundKind("forest", R.string.snd_forest, SoundGroup.NATURE, "forest"),
         SoundKind("fire", R.string.snd_fire, SoundGroup.NATURE, "fire"),
         SoundKind("crickets", R.string.snd_crickets, SoundGroup.NATURE, "crickets", UnlockRule.level(2)),
+        SoundKind("whales", R.string.snd_whales, SoundGroup.NATURE, "whales", UnlockRule.level(3)),
         SoundKind("white", R.string.snd_white, SoundGroup.NOISE, "white"),
         SoundKind("pink", R.string.snd_pink, SoundGroup.NOISE, "pink"),
         SoundKind("brown", R.string.snd_brown, SoundGroup.NOISE, "brown"),
@@ -200,6 +205,7 @@ object Catalog {
         SoundKind("ambient", R.string.snd_ambient, SoundGroup.MUSIC, "ambient"),
         SoundKind("lofi", R.string.snd_lofi, SoundGroup.MUSIC, "lofi", UnlockRule.level(3)),
         SoundKind("bowls", R.string.snd_bowls, SoundGroup.MUSIC, "bowls", UnlockRule.pearls(80, 3)),
+        SoundKind("chimes", R.string.snd_chimes, SoundGroup.MUSIC, "chimes", UnlockRule.pearls(60, 2)),
         SoundKind("harp", R.string.snd_harp, SoundGroup.MUSIC, "harp", UnlockRule.PREMIUM),
     )
 

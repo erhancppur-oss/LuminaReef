@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -206,6 +207,62 @@ fun ReefDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         DialogImmersive()
         Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = onDismiss), contentAlignment = Alignment.Center) {
             Box(Modifier.clickable(interactionSource = null, indication = null) { }) { content() }
+        }
+    }
+}
+
+/** Fish card opened by long-pressing a fish: species, fact, mood and a name you give it. */
+@Composable
+fun FishInfoDialog(vm: ReefViewModel, info: ReefViewModel.FishInfo, onDismiss: () -> Unit) {
+    var name by androidx.compose.runtime.remember(info.fish.uid) { androidx.compose.runtime.mutableStateOf(info.fish.name) }
+    val sp = info.species
+    val moodRes = when {
+        info.rest > 0.5f -> R.string.mood_sleepy
+        info.full < 0.25f -> R.string.mood_hungry
+        info.full > 0.9f -> R.string.mood_full
+        else -> R.string.mood_content
+    }
+    val rarityRes = when (sp.rarity) {
+        com.maximasoft.luminareef.domain.model.Rarity.COMMON -> R.string.rarity_common
+        com.maximasoft.luminareef.domain.model.Rarity.RARE -> R.string.rarity_rare
+        com.maximasoft.luminareef.domain.model.Rarity.EPIC -> R.string.rarity_epic
+        com.maximasoft.luminareef.domain.model.Rarity.LEGENDARY -> R.string.rarity_legendary
+    }
+    val save = { if (name != info.fish.name) vm.renameFish(info.fish.uid, name); onDismiss() }
+    ReefDialog(save) {
+        GlassPanel(Modifier.width(500.dp), strong = true, pad = 20.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(150.dp).clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(Color(0xFF1E5C80), Color(0xFF0A2340)))), contentAlignment = Alignment.Center) {
+                    ArtImage(sp.id, Modifier.size(130.dp))
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(if (info.fish.name.isNotBlank()) info.fish.name else stringResource(sp.nameRes), color = Reef.Text, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(sp.nameRes) + " · " + stringResource(rarityRes), color = Reef.Aqua, fontSize = 12.sp, letterSpacing = 1.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(sp.factRes), color = Reef.TextDim, fontSize = 13.sp, lineHeight = 18.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.mood_label) + ": " + stringResource(moodRes), color = Reef.Pearl, fontSize = 13.sp)
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(20) },
+                        singleLine = true,
+                        placeholder = { Text(stringResource(R.string.fish_name_hint), color = Reef.TextDim) },
+                        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Reef.Text, unfocusedTextColor = Reef.Text,
+                            focusedBorderColor = Reef.Aqua, unfocusedBorderColor = Color(0x44FFFFFF), cursorColor = Reef.Aqua,
+                        ),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { save() }),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Button(onClick = save, colors = ButtonDefaults.buttonColors(containerColor = Reef.Aqua, contentColor = Reef.Abyss)) {
+                        Text(stringResource(R.string.ok))
+                    }
+                }
+            }
         }
     }
 }

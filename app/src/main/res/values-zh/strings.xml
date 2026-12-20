@@ -142,4 +142,18 @@
     <string name="start_sleep">开始睡眠</string>
     <string name="good_night">晚安</string>
     <string name="wake_up">停止</string>
+    <string name="mood_label">心情</string>
+    <string name="mood_hungry">饿了</string>
+    <string name="mood_content">满足</string>
+    <string name="mood_full">吃饱了很开心</string>
+    <string name="mood_sleepy">困了</string>
+    <string name="fish_name_hint">给它起个名字</string>
+    <string name="rarity_common">普通</string>
+    <string name="rarity_rare">稀有</string>
+    <string name="rarity_epic">史诗</string>
+    <string name="rarity_legendary">传说</string>
+    <string name="photo">拍照</string>
+    <string name="photo_saved">照片已保存到相册</string>
+    <string name="photo_failed">无法保存照片</string>
+    <string name="tip_long_press">提示：长按鱼儿认识它，长按水面轻敲玻璃</string>
 </resources>

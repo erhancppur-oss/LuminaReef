@@ -78,7 +78,15 @@ class FishSim(val uid: Long, val sp: Species, val variant: Int, seed: Int, w: Fl
     var angle = 0f
     var pulse = r.nextFloat() * 6.28f
     var excite = 0f
-    var full = 0f
+    var full = 0.5f
+    /** 0 awake .. 1 asleep (night rest for fish that don't glow). */
+    var rest = 0f
+    /** Seconds left of a curious visit to the front glass. */
+    var curious = 0f
+    /** Seconds left of a startled flight. */
+    var flee = 0f
+    var fleeX = 0f
+    var fleeY = 0f
     val rnd get() = r
 
     /** Larger side of the sprite in world units, including depth scaling. */
@@ -149,6 +157,16 @@ class AquaScene {
     val ox = FloatArray(maxOut); val oy = FloatArray(maxOut); val ovx = FloatArray(maxOut); val ovy = FloatArray(maxOut)
     val os = FloatArray(maxOut); val oph = FloatArray(maxOut)
 
+    // sand puffs kicked up by food landing and bottom feeders
+    val maxPuff = 90
+    val px = FloatArray(maxPuff); val py = FloatArray(maxPuff); val pvx = FloatArray(maxPuff); val pvy = FloatArray(maxPuff)
+    val pLife = FloatArray(maxPuff); val pSize = FloatArray(maxPuff); private var puffNext = 0
+    private val fLanded = BooleanArray(60)
+
+    /** 0 new moon .. 1 full moon; brightens night rays. */
+    var moon = moonIllumination()
+        private set
+
     /** x, age, strength for up to 6 surface ripples. */
     val ripples = FloatArray(24)
     private var rippleNext = 0
@@ -208,6 +226,7 @@ class AquaScene {
                 fy[i] = Geometry.SURF + 0.005f
                 fvy[i] = 0.03f + Random.nextFloat() * 0.02f
                 fLife[i] = 0f
+                fLanded[i] = false
                 spawned++
             }
         }
@@ -226,6 +245,55 @@ class AquaScene {
             tvx[i] = (Random.nextFloat() - 0.5f) * 0.05f
             tvy[i] = -0.02f - Random.nextFloat() * 0.04f
             tLife[i] = 1f
+        }
+    }
+
+    /** A knock on the glass: nearby fish dart away, then come back to look. */
+    fun startle(xWorld: Float, yWorld: Float) {
+        for (f in fish) {
+            val dx = f.x - xWorld
+            val dy = f.y - yWorld
+            val d = sqrt(dx * dx + dy * dy)
+            if (d > 0.35f) continue
+            val k = 1f - d / 0.35f
+            f.flee = 0.6f + 0.8f * k
+            val n = max(d, 0.001f)
+            f.fleeX = dx / n
+            f.fleeY = dy / n
+            f.zTarget = 0.15f + f.rnd.nextFloat() * 0.3f
+            f.rest = 0f
+            f.excite = 1f
+            f.pause = 0f
+            f.curious = 0f
+        }
+        puff(xWorld, 0.9f, 4)
+    }
+
+    /** Finds the fish under a point (front-most first); returns its uid or -1. */
+    fun pickFish(xWorld: Float, yWorld: Float): Long {
+        var best: FishSim? = null
+        for (f in fish) {
+            val (fw, fh) = f.dims()
+            val hw = fw * 0.6f + 0.02f
+            val hh = fh * 0.6f + 0.025f
+            if (abs(f.x - xWorld) < hw && abs(f.y - yWorld) < hh && (best == null || f.z > best.z)) best = f
+        }
+        best?.let { it.curious = 4f; it.zTarget = 1f; it.pause = 3f; it.tx = it.x; it.ty = it.y }
+        return best?.uid ?: -1L
+    }
+
+    fun fishByUid(uid: Long): FishSim? = fish.firstOrNull { it.uid == uid }
+
+    fun puff(x: Float, y: Float, n: Int) {
+        repeat(n) {
+            val i = puffNext
+            puffNext = (puffNext + 1) % maxPuff
+            px[i] = x + (Random.nextFloat() - 0.5f) * 0.02f
+            py[i] = y - Random.nextFloat() * 0.01f
+            pvx[i] = (Random.nextFloat() - 0.5f) * 0.05f
+            pvy[i] = -0.01f - Random.nextFloat() * 0.025f
+            pLife[i] = 1f
+            pSize[i] = 0.6f + Random.nextFloat() * 0.8f
         }
     }
 
@@ -262,8 +330,12 @@ class AquaScene {
         out[2] = lerp(out[2], Color.blue(c) / 255f, t)
     }
 
+    private var moonTimer = 0f
+
     private fun updateEnv(dt: Float) {
         val e = env
+        moonTimer += dt
+        if (moonTimer > 600f) { moonTimer = 0f; moon = moonIllumination() }
         // time of day targets
         var tLight = 1f; var tSun = 0f; var tNight = 0f
         val tod = if (e.timeOfDay == TimeOfDay.AUTO) {
@@ -278,7 +350,7 @@ class AquaScene {
         } else e.timeOfDay
         when (tod) {
             TimeOfDay.SUNSET -> { tLight = 0.75f; tSun = 1f }
-            TimeOfDay.NIGHT -> { tLight = 0.12f; tNight = 1f }
+            TimeOfDay.NIGHT -> { tLight = 0.1f + 0.06f * moon; tNight = 1f }
             else -> Unit
         }
         val raining = e.weather == Weather.RAIN || e.weather == Weather.STORM
@@ -287,7 +359,7 @@ class AquaScene {
             Weather.RAYS -> 1f
             Weather.CLEAR, Weather.SNOW -> 0.55f
             else -> 0.15f
-        } * (1f - tNight * 0.6f)
+        } * (1f - tNight * (0.78f - 0.5f * moon))
         if (raining) tLight *= 0.8f
         val k = min(1f, dt * 0.8f)
         light = lerp(light, tLight, k); sunset = lerp(sunset, tSun, k); night = lerp(night, tNight, k)
@@ -362,16 +434,27 @@ class AquaScene {
             val sp = f.sp
             val glowy = sp.glowAmount >= 1f
             val speedK = if (glowy) 1f else nightSlow
-            var speed = sp.speed * speedK * (1f + f.excite)
+            // night rest: fish that don't glow settle low and barely move
+            val wantRest = if (!glowy && sp.style != SwimStyle.DRIFT && night > 0.6f && f.flee <= 0f) 1f else 0f
+            f.rest += (wantRest - f.rest) * min(1f, dt * 0.12f)
+            var speed = sp.speed * speedK * (1f + f.excite) * (1f - 0.8f * f.rest)
             f.excite = max(0f, f.excite - dt * 0.5f)
-            f.full = max(0f, f.full - dt * 0.01f)
+            f.full = max(0f, f.full - dt * 0.002f)
             val (fw, fh) = f.dims()
             val (zLo, zHi) = zoneRange(sp.zone)
             val minX = fw * 0.5f
             val maxX = w - fw * 0.5f
 
-            // depth wander
-            if (Random.nextFloat() < dt * 0.05f) f.zTarget = 0.25f + Random.nextFloat() * 0.75f
+            // depth wander, and now and then a curious visit to the front glass
+            f.curious = max(0f, f.curious - dt)
+            if (f.curious <= 0f && Random.nextFloat() < dt * 0.05f) f.zTarget = 0.25f + Random.nextFloat() * 0.75f
+            if (f.curious <= 0f && f.rest < 0.3f && !sp.school && sp.style != SwimStyle.DRIFT && Random.nextFloat() < dt * 0.006f) {
+                f.curious = 5f + f.rnd.nextFloat() * 4f
+                f.zTarget = 1f
+                f.tx = w * (0.3f + f.rnd.nextFloat() * 0.4f)
+                f.ty = zLo + (zHi - zLo) * 0.5f
+                f.retarget = f.curious
+            }
             f.z += (f.zTarget - f.z) * min(1f, dt * 0.15f)
 
             // choose target
@@ -385,16 +468,29 @@ class AquaScene {
                 val dy = fy[food] - f.y
                 if (dx * dx + dy * dy < (fw * 0.35f) * (fw * 0.35f) + 0.0004f) {
                     fAlive[food] = false
+                    if (fy[food] < Geometry.SURF + 0.06f) ripple(fx[food], 0.6f)
+                    if (fy[food] > 0.86f) puff(fx[food], fy[food], 3)
                     f.full += 0.34f
                     f.excite = 0.6f
                     onFishAte?.invoke()
                 }
+            } else if (f.flee > 0f) {
+                f.tx = (f.x + f.fleeX * 0.5f).coerceIn(minX, maxX)
+                f.ty = (f.y + f.fleeY * 0.3f).coerceIn(zLo, zHi)
+                speed *= 3.2f
+                f.flee -= dt
+                if (f.flee <= 0f) { f.curious = 3f; f.retarget = 0f }
             } else if (attractT > 0f && sp.style != SwimStyle.DRIFT) {
                 f.tx = attractX + (f.rnd.nextFloat() - 0.5f) * 0.15f
                 f.ty = attractY + (f.rnd.nextFloat() - 0.5f) * 0.1f
             } else if (f.retarget <= 0f) {
                 f.tx = minX + f.rnd.nextFloat() * (maxX - minX)
                 f.ty = zLo + f.rnd.nextFloat() * (zHi - zLo)
+                if (f.rest > 0.5f) {
+                    // a sleepy spot low in the tank, close to where it already is
+                    f.tx = (f.x + (f.rnd.nextFloat() - 0.5f) * 0.12f).coerceIn(minX, maxX)
+                    f.ty = max(f.ty, 0.62f + f.rnd.nextFloat() * 0.14f)
+                }
                 f.retarget = when (sp.style) {
                     SwimStyle.GLIDE -> 6f + f.rnd.nextFloat() * 6f
                     SwimStyle.HOVER, SwimStyle.VERTICAL -> 3f + f.rnd.nextFloat() * 5f
@@ -410,7 +506,10 @@ class AquaScene {
                         f.ty = r[1] - r[3] * 0.1f + (f.rnd.nextFloat() - 0.5f) * r[3] * 0.4f
                     }
                 }
-                if (sp.style == SwimStyle.DART && f.rnd.nextFloat() < 0.4f) f.dart = 0.5f
+                if (sp.style == SwimStyle.DART && f.rnd.nextFloat() < 0.4f && f.rest < 0.3f) f.dart = 0.5f
+                if (f.rest > 0.5f) f.retarget *= 2.5f
+                // bottom feeders sift the sand
+                if (sp.style == SwimStyle.BOTTOM && f.pause > 0f) puff(f.x + f.facing * fw * 0.4f, 0.865f + f.z * 0.09f, 2)
             }
             if (sp.style == SwimStyle.BOTTOM) f.ty = 0.865f + f.z * 0.09f - fh * 0.45f
 
@@ -448,6 +547,22 @@ class AquaScene {
                     dvx = dvx * 0.5f + (cx - f.x) * 0.6f + ax * 0.5f + sx * 3f
                     dvy = dvy * 0.5f + (cy - f.y) * 0.6f + ay * 0.5f + sy * 3f
                 }
+            }
+
+            // personal space between different fish
+            run {
+                var sx = 0f; var sy = 0f
+                for (o in fish) {
+                    if (o === f || (sp.school && o.sp === sp)) continue
+                    val ddx = o.x - f.x
+                    val ddy = o.y - f.y
+                    if (abs(o.z - f.z) > 0.35f) continue
+                    val rr = (fw + o.dims().first) * 0.42f
+                    val d2 = ddx * ddx + ddy * ddy
+                    if (d2 < rr * rr && d2 > 1e-6f) { val d = sqrt(d2); sx -= ddx / d * (rr - d); sy -= ddy / d * (rr - d) }
+                }
+                dvx += sx * 2.2f
+                dvy += sy * 2.2f
             }
 
             when (sp.style) {
@@ -492,8 +607,8 @@ class AquaScene {
             }
             val spd = sqrt(f.vx * f.vx + f.vy * f.vy)
             val norm = (spd / max(0.001f, sp.speed)).coerceIn(0f, 3f)
-            f.phase += dt * (3f + norm * 7f)
-            f.amp += ((0.08f + norm * 0.08f) - f.amp) * min(1f, dt * 2f)
+            f.phase += dt * (3f + norm * 7f) * (1f - 0.55f * f.rest)
+            f.amp += ((0.08f + norm * 0.08f) * (1f - 0.5f * f.rest) - f.amp) * min(1f, dt * 2f)
         }
     }
 
@@ -571,6 +686,9 @@ class AquaScene {
             if (fy[i] < floorY) {
                 fy[i] += fvy[i] * dt
                 fx[i] += sin(fLife[i] * 2.3f + i) * 0.008f * dt
+            } else if (!fLanded[i]) {
+                fLanded[i] = true
+                puff(fx[i], floorY, 2)
             }
             if (fLife[i] > 40f) fAlive[i] = false
         }
@@ -579,6 +697,15 @@ class AquaScene {
             mx[i] += (mvx[i] + sin(mph[i] * 0.7f) * 0.003f) * dt
             my[i] += (mvy[i] * (0.4f + night * 0.6f) + sin(mph[i] * 0.5f) * 0.002f) * dt
             if (my[i] < Geometry.SURF || mx[i] < 0f || mx[i] > w) resetMote(i, false)
+        }
+        for (i in 0 until maxPuff) {
+            if (pLife[i] <= 0f) continue
+            pLife[i] -= dt * 0.45f
+            px[i] += pvx[i] * dt
+            py[i] += pvy[i] * dt
+            pvx[i] *= exp(-dt * 1.5f)
+            pvy[i] = pvy[i] * exp(-dt * 1.2f) + dt * 0.006f
+            pSize[i] += dt * 0.5f
         }
         for (i in 0 until maxTrail) {
             if (tLife[i] <= 0f) continue
@@ -603,4 +730,12 @@ class AquaScene {
             }
         }
     }
+}
+
+/** Fraction of the moon that is lit tonight (0 new .. 1 full). */
+fun moonIllumination(nowMs: Long = System.currentTimeMillis()): Float {
+    val knownNew = 947182440000L // 2000-01-06 18:14 UTC
+    val synodic = 29.530588853 * 86400000.0
+    val age = ((nowMs - knownNew) % synodic + synodic) % synodic / synodic
+    return ((1.0 - kotlin.math.cos(age * 2.0 * Math.PI)) / 2.0).toFloat()
 }

@@ -142,4 +142,18 @@
     <string name="start_sleep">수면 시작</string>
     <string name="good_night">잘 자요</string>
     <string name="wake_up">정지</string>
+    <string name="mood_label">기분</string>
+    <string name="mood_hungry">배고파요</string>
+    <string name="mood_content">만족</string>
+    <string name="mood_full">배부르고 행복해요</string>
+    <string name="mood_sleepy">졸려요</string>
+    <string name="fish_name_hint">이름을 지어 주세요</string>
+    <string name="rarity_common">일반</string>
+    <string name="rarity_rare">희귀</string>
+    <string name="rarity_epic">에픽</string>
+    <string name="rarity_legendary">전설</string>
+    <string name="photo">사진</string>
+    <string name="photo_saved">사진을 갤러리에 저장했어요</string>
+    <string name="photo_failed">사진을 저장하지 못했어요</string>
+    <string name="tip_long_press">팁: 물고기를 길게 눌러 만나 보고, 물을 길게 눌러 유리를 두드려 보세요</string>
 </resources>

@@ -142,4 +142,18 @@
     <string name="start_sleep">Начать сон</string>
     <string name="good_night">Спокойной ночи</string>
     <string name="wake_up">Стоп</string>
+    <string name="mood_label">Настроение</string>
+    <string name="mood_hungry">Голоден</string>
+    <string name="mood_content">Доволен</string>
+    <string name="mood_full">Сыт и счастлив</string>
+    <string name="mood_sleepy">Сонный</string>
+    <string name="fish_name_hint">Дайте имя</string>
+    <string name="rarity_common">Обычная</string>
+    <string name="rarity_rare">Редкая</string>
+    <string name="rarity_epic">Эпическая</string>
+    <string name="rarity_legendary">Легендарная</string>
+    <string name="photo">Фото</string>
+    <string name="photo_saved">Фото сохранено в галерею</string>
+    <string name="photo_failed">Не удалось сохранить фото</string>
+    <string name="tip_long_press">Совет: удерживайте рыбку, чтобы познакомиться, или воду, чтобы постучать по стеклу</string>
 </resources>
