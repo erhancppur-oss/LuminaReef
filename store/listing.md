@@ -32,7 +32,7 @@ Lumina Reef is a calm, hand-crafted virtual aquarium with soothing sleep sounds.
 • Rain on the glass, thunderstorms, snow and sun rays
 
 🎧 SLEEP SOUND MIXER
-• 16 sounds: rain, thunder, bubbles, ocean waves, waterfall, forest birds, fireplace, crickets, white/pink/brown noise, piano, ambient, lo-fi, singing bowls, harp
+• 19 sounds: a lifelike aquarium, rain, thunder, bubbles, ocean waves, waterfall, forest birds, fireplace, crickets, white/pink/brown noise, piano, ambient, lo-fi, singing bowls, harp
 • Set the volume of each layer and save your favourite mixes
 • Keeps playing in the background, with a sleep timer that gently fades out
 
@@ -75,7 +75,7 @@ Lumina Reef, rahatlatıcı uyku sesleriyle birlikte sakin, özenle hazırlanmı�
 • Camda yağmur, fırtına, kar ve ışık hüzmeleri
 
 🎧 UYKU SESİ MİKSERİ
-• 16 ses: yağmur, gök gürültüsü, kabarcıklar, okyanus dalgaları, şelale, orman kuşları, şömine, cırcır böcekleri, beyaz/pembe/kahverengi gürültü, piyano, ambient, lo-fi, Tibet kaseleri, arp
+• 19 ses: canlı akvaryum, yağmur, gök gürültüsü, kabarcıklar, okyanus dalgaları, şelale, orman kuşları, şömine, cırcır böcekleri, beyaz/pembe/kahverengi gürültü, piyano, ambient, lo-fi, Tibet kaseleri, arp
 • Her katmanın sesini ayarla, sevdiğin karışımları kaydet
 • Arka planda çalmaya devam eder; uyku zamanlayıcısı sesi yavaşça kısar
 
@@ -92,6 +92,30 @@ Lumina Reef, rahatlatıcı uyku sesleriyle birlikte sakin, özenle hazırlanmı�
 • Tamamen internetsiz çalışır · 14 dil
 
 Lumina Reef ücretsizdir ve yalnızca menü ekranlarında reklam içerir. Reklamları Kaldır ve Premium Paket isteğe bağlı tek seferlik satın alımlardır. Maximasoft tarafından geliştirildi.
+
+## Release notes – 2.0.0 (versionCode 3)
+
+**en-US**
+```
+A whole new reef, rebuilt in real 3D:
+• Lifelike fish, corals, plants and rocks with real light, shadows and depth
+• Moving water, sun rays, bubbles and light dancing on the sand
+• New aquarium sound: filter, air stone and bubbles modelled on real water physics
+• Plops, nibbles and glass taps when you touch the tank
+• Remove Ads button on the home screen: pay once, no ads forever
+Older phones keep the light version.
+```
+
+**tr-TR**
+```
+Baştan sona gerçek 3B yenilenen resif:
+• Gerçek ışık, gölge ve derinlikle canlı gibi balıklar, mercanlar, bitkiler ve kayalar
+• Hareketli su, güneş hüzmeleri, kabarcıklar ve kumda dans eden ışık
+• Yeni akvaryum sesi: gerçek su fiziğiyle modellenen filtre, hava taşı ve kabarcıklar
+• Dokununca su, yem ve cam sesleri
+• Ana ekranda Reklamları Kaldır: bir kez öde, hiç reklam görme
+Eski telefonlarda hafif sürüm çalışır.
+```
 
 ## Release notes – 1.1.0 (versionCode 2)
 

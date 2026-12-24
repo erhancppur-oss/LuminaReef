@@ -3,7 +3,6 @@ package com.maximasoft.luminareef.render
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.opengl.GLES20
-import android.opengl.GLSurfaceView
 import android.os.SystemClock
 import com.maximasoft.luminareef.domain.model.Anchor
 import com.maximasoft.luminareef.domain.model.Catalog
@@ -24,14 +23,14 @@ import kotlin.math.sin
  * Draws an [AquaScene]: background shader -> sprites (decor, fish, glow halos) -> particles,
  * all into an off-screen texture, then a composite pass adds rain on the glass, vignette and grading.
  */
-class AquaRenderer(private val scene: AquaScene) : GLSurfaceView.Renderer {
+class AquaRenderer(private val scene: AquaScene) : ReefRenderer {
 
     /** Frame cap; 0 = uncapped (vsync). */
-    @Volatile var targetFps = 60
+    @Volatile override var targetFps = 60
     /** Scene render-target scale (lower = faster). */
-    @Volatile var renderScale = 1f
+    @Volatile override var renderScale = 1f
     /** Set to receive one screenshot of the next frame (called on the GL thread). */
-    @Volatile var captureRequest: ((Bitmap) -> Unit)? = null
+    @Volatile override var captureRequest: ((Bitmap) -> Unit)? = null
 
     private var width = 1
     private var height = 1

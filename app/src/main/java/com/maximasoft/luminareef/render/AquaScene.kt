@@ -90,7 +90,7 @@ class FishSim(val uid: Long, val sp: Species, val variant: Int, seed: Int, w: Fl
     val rnd get() = r
 
     /** Larger side of the sprite in world units, including depth scaling. */
-    fun size(): Float = sp.size * sizeScale * (0.68f + 0.32f * z)
+    fun size(): Float = sp.size * (1.75f - 2.2f * sp.size) * sizeScale * (0.68f + 0.32f * z)
     fun dims(): Pair<Float, Float> {
         val s = size()
         return if (aspect >= 1f) s to s / aspect else s * aspect to s

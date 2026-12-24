@@ -168,6 +168,33 @@ fun DailyRewardDialog(vm: ReefViewModel, onDismiss: () -> Unit) {
     }
 }
 
+/** The one-time purchase that switches every ad off, with the localised price from Play. */
+@Composable
+fun RemoveAdsDialog(vm: ReefViewModel, onDismiss: () -> Unit) {
+    val prices by vm.billing.prices.collectAsState()
+    val price = prices[com.maximasoft.luminareef.ads.BillingManager.REMOVE_ADS]
+    val activity = LocalContext.current.findActivity()
+    ReefDialog(onDismiss) {
+        GlassPanel(Modifier.width(430.dp), strong = true, pad = 24.dp) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.remove_ads), color = Reef.Gold, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.remove_ads_desc), color = Reef.Text, fontSize = 15.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.one_time_note), color = Reef.TextDim, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(18.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = Reef.Text) }
+                    Button(
+                        onClick = { onDismiss(); activity?.let { vm.buy(it, com.maximasoft.luminareef.ads.BillingManager.REMOVE_ADS) } },
+                        colors = ButtonDefaults.buttonColors(containerColor = Reef.Gold, contentColor = Color(0xFF3A2400)),
+                    ) { Text(stringResource(R.string.buy) + (price?.let { " · $it" } ?: ""), fontWeight = FontWeight.Bold) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun LevelUpDialog(e: UiEvent.LevelUp, onDismiss: () -> Unit) {
     ReefDialog(onDismiss) {

@@ -73,6 +73,8 @@
     <string name="premium_pack">الحزمة المميزة</string>
     <string name="premium_desc">كل الأسماك النادرة والزينة والأصوات للأبد، بلا إعلانات.</string>
     <string name="buy">شراء</string>
+    <string name="one_time_note">شراء لمرة واحدة. بدون اشتراك.</string>
+    <string name="snd_aquarium">حوض السمك</string>
     <string name="remove_ads">إزالة الإعلانات</string>
     <string name="remove_ads_desc">شعاب هادئة بلا لافتات أو فيديوهات، للأبد.</string>
     <string name="ad_free_day">24 ساعة بلا إعلانات</string>

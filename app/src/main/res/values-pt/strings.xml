@@ -73,6 +73,8 @@
     <string name="premium_pack">Pacote Premium</string>
     <string name="premium_desc">Todos os peixes raros, decorações e sons para sempre. Sem anúncios.</string>
     <string name="buy">Comprar</string>
+    <string name="one_time_note">Compra única. Sem assinatura.</string>
+    <string name="snd_aquarium">Aquário</string>
     <string name="remove_ads">Remover anúncios</string>
     <string name="remove_ads_desc">Um recife calmo sem banners nem vídeos, para sempre.</string>
     <string name="ad_free_day">24 h sem anúncios</string>

@@ -73,6 +73,8 @@
     <string name="premium_pack">Премиум-набор</string>
     <string name="premium_desc">Все редкие рыбы, декор и звуки навсегда. Без рекламы.</string>
     <string name="buy">Купить</string>
+    <string name="one_time_note">Разовая покупка. Без подписки.</string>
+    <string name="snd_aquarium">Аквариум</string>
     <string name="remove_ads">Убрать рекламу</string>
     <string name="remove_ads_desc">Спокойный риф без баннеров и видео навсегда.</string>
     <string name="ad_free_day">24 ч без рекламы</string>

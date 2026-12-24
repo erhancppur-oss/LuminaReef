@@ -40,7 +40,7 @@ data class AppSettings(
     val haptics: Boolean = true,
     val tiltParallax: Boolean = true,
     val masterVolume: Float = 0.8f,
-    val currentMix: Map<String, Float> = mapOf("bubbles" to 0.6f, "piano" to 0.5f),
+    val currentMix: Map<String, Float> = mapOf("aquarium" to 0.75f, "piano" to 0.4f),
     val focusMinutes: Int = 25,
     val breakMinutes: Int = 5,
     val breathPattern: Int = 0,

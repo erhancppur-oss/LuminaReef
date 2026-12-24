@@ -73,6 +73,8 @@
     <string name="premium_pack">高级礼包</string>
     <string name="premium_desc">永久解锁所有稀有鱼、装饰和声音，并去除广告。</string>
     <string name="buy">购买</string>
+    <string name="one_time_note">一次性购买，无需订阅。</string>
+    <string name="snd_aquarium">水族箱</string>
     <string name="remove_ads">移除广告</string>
     <string name="remove_ads_desc">永久享受没有横幅和视频的宁静珊瑚礁。</string>
     <string name="ad_free_day">24 小时无广告</string>

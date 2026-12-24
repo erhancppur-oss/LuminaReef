@@ -73,6 +73,8 @@
     <string name="premium_pack">Premium Paket</string>
     <string name="premium_desc">Tüm nadir balıklar, süsler ve sesler sonsuza dek. Reklamlar da kalkar.</string>
     <string name="buy">Satın al</string>
+    <string name="one_time_note">Tek seferlik ödeme. Abonelik yok.</string>
+    <string name="snd_aquarium">Akvaryum</string>
     <string name="remove_ads">Reklamları Kaldır</string>
     <string name="remove_ads_desc">Sonsuza dek banner ve video arası olmadan sakin bir resif.</string>
     <string name="ad_free_day">24 saat reklamsız</string>

@@ -73,6 +73,8 @@
     <string name="premium_pack">Pacchetto Premium</string>
     <string name="premium_desc">Tutti i pesci rari, decori e suoni per sempre. Senza pubblicità.</string>
     <string name="buy">Acquista</string>
+    <string name="one_time_note">Acquisto unico. Nessun abbonamento.</string>
+    <string name="snd_aquarium">Acquario</string>
     <string name="remove_ads">Rimuovi pubblicità</string>
     <string name="remove_ads_desc">Una barriera tranquilla senza banner né video, per sempre.</string>
     <string name="ad_free_day">24 ore senza pubblicità</string>

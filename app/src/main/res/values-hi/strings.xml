@@ -73,6 +73,8 @@
     <string name="premium_pack">प्रीमियम पैक</string>
     <string name="premium_desc">सभी दुर्लभ मछलियाँ, सजावट और ध्वनियाँ हमेशा के लिए। विज्ञापन नहीं।</string>
     <string name="buy">खरीदें</string>
+    <string name="one_time_note">एक बार की खरीदारी। कोई सदस्यता नहीं।</string>
+    <string name="snd_aquarium">एक्वेरियम</string>
     <string name="remove_ads">विज्ञापन हटाएँ</string>
     <string name="remove_ads_desc">बिना बैनर या वीडियो के शांत रीफ़, हमेशा के लिए।</string>
     <string name="ad_free_day">24 घंटे विज्ञापन-मुक्त</string>

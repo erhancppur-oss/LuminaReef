@@ -48,6 +48,9 @@ class RainVoice(sr: Int) : Voice(sr) {
     private val lpL = OnePole(Dsp.coefLp(5000f, sr)); private val lpR = OnePole(Dsp.coefLp(5000f, sr))
     private val drift = Drift(rng, sr, 6f)
     private val drops = Array(28) { Grain() }
+    /** Rain on water is heard through the air each drop drags under. */
+    private val plinks = BubbleField(sr, 917, 56)
+    private val po = FloatArray(2)
     private val dropHp = OnePole(Dsp.coefLp(1500f, sr))
 
     override fun render(l: FloatArray, r: FloatArray, n: Int) {
@@ -58,6 +61,8 @@ class RainVoice(sr: Int) : Voice(sr) {
             var sl = lpL.lp(bpL.band + bpL.high * 0.3f) * 0.55f * m
             var sr2 = lpR.lp(bpR.band + bpR.high * 0.3f) * 0.55f * m
             if (rng.uni() < 30f * dt) spawn()
+            if (rng.uni() < 130f * m * dt) { val u = rng.uni(); plinks.pop(0.45f + 1.5f * u * u * u, 0.13f * rng.range(0.15f, 1f), rng.uni(), 0.06f) }
+            po[0] = 0f; po[1] = 0f; plinks.add(po); sl += po[0]; sr2 += po[1]
             for (g in drops) {
                 if (!g.active) continue
                 val s = (Dsp.sin1(g.phase) * 0.6f + dropHp.hp(rng.white()) * g.noise) * g.amp
@@ -126,48 +131,6 @@ class ThunderVoice(sr: Int) : Voice(sr) {
             l[i] = (lp.low * (env * wob + distant) * 2.2f + c * 0.4f)
             r[i] = (lp2.low * (env * wob + distant) * 2.2f + c * 0.35f)
         }
-    }
-}
-
-class BubblesVoice(sr: Int) : Voice(sr) {
-    private val rng = Rng(1717)
-    private val hum = BrownNoise(rng)
-    private val humLp = Svf(sr, 260f, 0.6f)
-    private val bubbles = Array(18) { Grain() }
-    private var burst = 0
-
-    override fun render(l: FloatArray, r: FloatArray, n: Int) {
-        val dt = 1f / sr
-        for (i in 0 until n) {
-            humLp.process(hum.next())
-            var sl = humLp.low * 0.5f
-            var sr2 = sl
-            val rate = if (burst > 0) { burst--; 40f } else 4f
-            if (rng.uni() < rate * dt) spawn()
-            if (rng.uni() < 0.12f * dt) burst = (sr * rng.range(0.3f, 0.9f)).toInt()
-            for (g in bubbles) {
-                if (!g.active) continue
-                val s = Dsp.sin1(g.phase) * g.amp
-                g.phase += g.freq * dt
-                g.freq *= g.sweep
-                g.amp *= g.decay
-                if (g.amp < 0.0005f) g.active = false
-                sl += s * g.panL; sr2 += s * g.panR
-            }
-            l[i] = sl; r[i] = sr2
-        }
-    }
-
-    private fun spawn() {
-        val g = bubbles.firstOrNull { !it.active } ?: return
-        g.active = true
-        g.phase = 0f
-        g.freq = rng.range(350f, 1300f)
-        g.sweep = 1f + rng.range(0.00004f, 0.00012f)
-        g.amp = rng.range(0.04f, 0.16f)
-        g.decay = Dsp.decay(rng.range(0.025f, 0.08f), sr)
-        val p = rng.uni()
-        g.panL = 1f - p * 0.7f; g.panR = 0.3f + p * 0.7f
     }
 }
 

@@ -14,14 +14,13 @@ LIGHT = 'C:/Windows/Fonts/segoeuil.ttf'
 SEMI = 'C:/Windows/Fonts/seguisb.ttf'
 
 SHOTS = [
-    ('1_home', 'A living reef that glows', 'Soft shadows, sun rays & depth-true colour'),
-    ('10_fishcard', 'Meet every fish', 'Hold a fish: facts, mood & a name you choose'),
+    ('1_home', 'A real reef in your hand', 'Full 3D fish, living light and moving water'),
+    ('8_night_snow', 'Glowing nights', 'Bioluminescent fish under moonlit water'),
+    ('9_sunset', 'Golden hour underwater', 'Day, sunset and night follow your clock'),
     ('3_edit', 'Design your own aquarium', '22 fish · 28 decorations · 14 waters & grounds'),
-    ('4_sounds', 'Mix your sleep sounds', 'Rain, ocean, whale song, chimes & calm music'),
-    ('7_night_rain', 'Glowing fish at night', 'Fish rest under real moon-phase light'),
+    ('7_night_rain', 'Rain on the glass', 'Rain, storms and snow with ripples above'),
+    ('4_sounds', 'Lifelike aquarium sounds', 'Filter, bubbles, rain, ocean & calm music'),
     ('6_breathe', 'Breathe with the jellyfish', 'Guided 4-6, 4-7-8 and box breathing'),
-    ('5_focus', 'Focus with the reef', 'Pomodoro timer, no ads while you work'),
-    ('9_sunset', 'Snap your reef', 'Photo mode · live wallpaper · offline · 14 languages'),
 ]
 
 

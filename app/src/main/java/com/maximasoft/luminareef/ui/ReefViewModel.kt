@@ -9,6 +9,7 @@ import com.maximasoft.luminareef.R
 import com.maximasoft.luminareef.ads.AdsManager
 import com.maximasoft.luminareef.ads.BillingManager
 import com.maximasoft.luminareef.audio.EngineState
+import com.maximasoft.luminareef.audio.WaterFx
 import com.maximasoft.luminareef.audio.SoundController
 import com.maximasoft.luminareef.domain.model.Anchor
 import com.maximasoft.luminareef.domain.model.Aquarium
@@ -100,7 +101,7 @@ class ReefViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     init {
-        scene.onFishAte = { viewModelScope.launch { onFishAte() } }
+        scene.onFishAte = { sound.engine.effect(WaterFx.Fx.NIBBLE, 0.5f); viewModelScope.launch { onFishAte() } }
         viewModelScope.launch { bootstrap() }
         viewModelScope.launch {
             settings.collect { s ->
@@ -245,7 +246,7 @@ class ReefViewModel @Inject constructor(
 
     // ------------------------------------------------------------------ tank / editor
 
-    fun feed(xWorld: Float) = scene.post { it.dropFood(xWorld) }
+    fun feed(xWorld: Float) { scene.post { it.dropFood(xWorld) }; sound.engine.effect(WaterFx.Fx.FEED, xWorld / scene.w) }
     fun touch(xWorld: Float, yWorld: Float) = scene.post { it.touch(xWorld, yWorld) }
 
     /** What the fish inspector shows. */
@@ -257,7 +258,7 @@ class ReefViewModel @Inject constructor(
     /** Long press: open the fish under the finger, or knock on the glass if there is none. */
     fun longPress(xWorld: Float, yWorld: Float) = scene.post { sc ->
         val uid = sc.pickFish(xWorld, yWorld)
-        if (uid < 0) { sc.startle(xWorld, yWorld); return@post }
+        if (uid < 0) { sc.startle(xWorld, yWorld); sound.engine.effect(WaterFx.Fx.GLASS, xWorld / sc.w); return@post }
         val sim = sc.fishByUid(uid) ?: return@post
         val full = sim.full
         val rest = sim.rest
@@ -523,7 +524,7 @@ class ReefViewModel @Inject constructor(
         Triple(R.string.preset_deep_focus, mapOf("brown" to 0.55f, "lofi" to 0.45f), "lofi"),
         Triple(R.string.preset_forest_morning, mapOf("forest" to 0.7f, "waterfall" to 0.3f, "harp" to 0.35f), "forest"),
         Triple(R.string.preset_zen_garden, mapOf("bowls" to 0.6f, "waterfall" to 0.25f, "crickets" to 0.2f), "bowls"),
-        Triple(R.string.preset_aquarium, mapOf("bubbles" to 0.65f, "piano" to 0.4f), "bubbles"),
+        Triple(R.string.preset_aquarium, mapOf("aquarium" to 0.75f, "bubbles" to 0.3f, "piano" to 0.35f), "aquarium"),
     )
 
     override fun onCleared() {

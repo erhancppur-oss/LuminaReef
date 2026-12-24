@@ -73,6 +73,8 @@
     <string name="premium_pack">Pack Premium</string>
     <string name="premium_desc">Tous les poissons rares, décors et sons, pour toujours. Sans pub.</string>
     <string name="buy">Acheter</string>
+    <string name="one_time_note">Achat unique. Sans abonnement.</string>
+    <string name="snd_aquarium">Aquarium</string>
     <string name="remove_ads">Supprimer les pubs</string>
     <string name="remove_ads_desc">Un récif calme sans bannières ni vidéos, pour toujours.</string>
     <string name="ad_free_day">24 h sans pub</string>

@@ -22,8 +22,8 @@ android {
         applicationId = "com.maximasoft.luminareef"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "2.0.0"
     }
 
     signingConfigs {
@@ -39,6 +39,8 @@ android {
 
     buildTypes {
         debug {
+            // lives next to an installed store build
+            applicationIdSuffix = ".dev"
             // Google's official TEST ad ids
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
             buildConfigField("String", "AD_BANNER", "\"ca-app-pub-3940256099942544/6300978111\"")

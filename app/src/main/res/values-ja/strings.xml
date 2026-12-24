@@ -73,6 +73,8 @@
     <string name="premium_pack">プレミアムパック</string>
     <string name="premium_desc">すべてのレア魚・装飾・サウンドが永久に。広告もなし。</string>
     <string name="buy">購入</string>
+    <string name="one_time_note">買い切りです。定期購入ではありません。</string>
+    <string name="snd_aquarium">アクアリウム</string>
     <string name="remove_ads">広告を削除</string>
     <string name="remove_ads_desc">バナーも動画もない静かなリーフを永久に。</string>
     <string name="ad_free_day">24時間広告なし</string>

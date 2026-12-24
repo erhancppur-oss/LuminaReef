@@ -8,8 +8,8 @@ import android.view.SurfaceHolder
 import com.maximasoft.luminareef.domain.model.Aquarium
 import com.maximasoft.luminareef.domain.repository.AquariumRepository
 import com.maximasoft.luminareef.domain.repository.SettingsRepository
-import com.maximasoft.luminareef.render.AquaRenderer
 import com.maximasoft.luminareef.render.AquaScene
+import com.maximasoft.luminareef.render.ReefRenderer
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,14 +82,7 @@ class AquaWallpaperService : WallpaperService() {
 
         /** GLSurfaceView that draws into the wallpaper's surface instead of a window. */
         inner class WallpaperGLView(context: Context) : GLSurfaceView(context) {
-            val renderer = AquaRenderer(scene)
-            init {
-                setEGLContextClientVersion(2)
-                setEGLConfigChooser(8, 8, 8, 8, 0, 0)
-                preserveEGLContextOnPause = true
-                setRenderer(renderer)
-                renderMode = RENDERMODE_CONTINUOUSLY
-            }
+            val renderer = ReefRenderer.attach(this, scene)
             override fun getHolder(): SurfaceHolder = surfaceHolder
             fun onDetached() = super.onDetachedFromWindow()
         }

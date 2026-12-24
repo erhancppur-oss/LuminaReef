@@ -1,5 +1,6 @@
 package com.maximasoft.luminareef.ui
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -15,7 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import com.maximasoft.luminareef.BuildConfig
 import com.maximasoft.luminareef.domain.model.Catalog
+import com.maximasoft.luminareef.render.ReefRenderer
+import com.maximasoft.luminareef.render.reef3d.ThumbStudio
 import com.maximasoft.luminareef.render.art.DecorArt
 import com.maximasoft.luminareef.render.art.FishArt
 import kotlinx.coroutines.Dispatchers
@@ -24,10 +28,30 @@ import kotlinx.coroutines.withContext
 /** Turns the procedural art into UI thumbnails (cached). */
 object ArtThumbs {
     private val cache = LruCache<String, ImageBitmap>(160)
+    private var dir: java.io.File? = null
+
+    /** Call once at start: enables 3D renders and their disk cache. */
+    fun init(context: Context) {
+        if (!ReefRenderer.es3(context)) return
+        val root = context.cacheDir
+        dir = java.io.File(root, "thumbs-${BuildConfig.VERSION_CODE}").apply { mkdirs() }
+        root.listFiles { f -> f.name.startsWith("thumbs-") && f != dir }?.forEach { it.deleteRecursively() }
+    }
+
+    /** A render of the real 3D model, or null if this phone can't make one. */
+    private suspend fun studio(id: String, variant: Int): Bitmap? {
+        val d = dir ?: return null
+        if (Catalog.speciesById(id) == null && Catalog.decorById(id) == null) return null
+        val f = java.io.File(d, "$id-$variant.png")
+        if (f.exists()) BitmapFactory.decodeFile(f.path)?.let { return it }
+        val b = ThumbStudio.render(id, variant, 320) ?: return null
+        runCatching { f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        return b
+    }
 
     suspend fun get(id: String, variant: Int = 0): ImageBitmap? = withContext(Dispatchers.Default) {
         val key = "$id:$variant"
-        cache.get(key) ?: run {
+        cache.get(key) ?: studio(id, variant)?.asImageBitmap()?.also { cache.put(key, it) } ?: run {
             val bmp = make(id, variant) ?: return@run null
             val w = 256
             val h = (256f * bmp.height / bmp.width).toInt().coerceAtLeast(1)

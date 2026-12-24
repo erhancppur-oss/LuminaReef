@@ -73,6 +73,8 @@
     <string name="premium_pack">Paket Premium</string>
     <string name="premium_desc">Semua ikan langka, dekorasi, dan suara selamanya. Tanpa iklan.</string>
     <string name="buy">Beli</string>
+    <string name="one_time_note">Sekali beli. Tanpa langganan.</string>
+    <string name="snd_aquarium">Akuarium</string>
     <string name="remove_ads">Hapus Iklan</string>
     <string name="remove_ads_desc">Terumbu tenang tanpa banner atau video, selamanya.</string>
     <string name="ad_free_day">24 jam tanpa iklan</string>

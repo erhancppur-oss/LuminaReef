@@ -75,6 +75,8 @@
     <string name="premium_pack">Premium Pack</string>
     <string name="premium_desc">Every rare fish, decoration and sound, forever. No ads included.</string>
     <string name="buy">Buy</string>
+    <string name="one_time_note">One-time purchase. No subscription.</string>
+    <string name="snd_aquarium">Aquarium</string>
     <string name="remove_ads">Remove Ads</string>
     <string name="remove_ads_desc">A calm reef with no banners or video breaks, forever.</string>
     <string name="ad_free_day">24h Ad-free</string>

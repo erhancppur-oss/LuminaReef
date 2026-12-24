@@ -1,5 +1,17 @@
 package com.maximasoft.luminareef.ui
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.maximasoft.luminareef.ads.BillingManager
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -98,6 +110,7 @@ fun ReefApp(vm: ReefViewModel) {
     var lastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var levelUp by remember { mutableStateOf<UiEvent.LevelUp?>(null) }
     var showDaily by remember { mutableStateOf(false) }
+    var showRemoveAds by remember { mutableStateOf(false) }
     val snack = remember { SnackbarHostState() }
     val holder = remember { AquaHolder() }
     val context = LocalContext.current
@@ -155,7 +168,7 @@ fun ReefApp(vm: ReefViewModel) {
         AquariumSurface(vm, holder, interactive = screen == Screen.HOME || screen == Screen.SLEEP) { lastTouch = System.currentTimeMillis() }
 
         AnimatedVisibility(screen == Screen.HOME && hudVisible && !splash, enter = fadeIn(tween(400)), exit = fadeOut(tween(900))) {
-            HomeHud(vm, dailyAvailable, onDaily = { showDaily = true }, onPhoto = {
+            HomeHud(vm, dailyAvailable, onDaily = { showDaily = true }, onRemoveAds = { showRemoveAds = true }, onPhoto = {
                 flashAt = System.currentTimeMillis()
                 holder.view?.capture { bmp -> vm.savePhoto(bmp) }
             }, onOpen = {
@@ -190,6 +203,7 @@ fun ReefApp(vm: ReefViewModel) {
 
         if (splash) SplashScreen(onDone = { splash = false })
         if (!splash && showDaily) DailyRewardDialog(vm) { showDaily = false }
+        if (!splash && showRemoveAds) com.maximasoft.luminareef.ui.screens.RemoveAdsDialog(vm) { showRemoveAds = false }
         levelUp?.let { LevelUpDialog(it) { levelUp = null } }
         inspect?.let { com.maximasoft.luminareef.ui.screens.FishInfoDialog(vm, it) { vm.closeInspect() } }
     }
@@ -259,10 +273,12 @@ private fun AquariumSurface(vm: ReefViewModel, holder: AquaHolder, interactive: 
 }
 
 @Composable
-private fun HomeHud(vm: ReefViewModel, dailyAvailable: Boolean, onDaily: () -> Unit, onPhoto: () -> Unit, onOpen: (Screen) -> Unit) {
+private fun HomeHud(vm: ReefViewModel, dailyAvailable: Boolean, onDaily: () -> Unit, onRemoveAds: () -> Unit, onPhoto: () -> Unit, onOpen: (Screen) -> Unit) {
     val progress by vm.progress.collectAsState()
     val settings by vm.settings.collectAsState()
     val engine by vm.engine.collectAsState()
+    val ent by vm.entitlements.collectAsState()
+    val prices by vm.billing.prices.collectAsState()
     Box(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 18.dp)) {
         // top-left: level & pearls
         Row(Modifier.align(Alignment.TopStart), verticalAlignment = Alignment.CenterVertically) {
@@ -272,6 +288,10 @@ private fun HomeHud(vm: ReefViewModel, dailyAvailable: Boolean, onDaily: () -> U
             if (dailyAvailable) {
                 Spacer(Modifier.width(10.dp))
                 RoundAction(Icons.Rounded.CardGiftcard, null, size = 42.dp, tint = Reef.Gold, highlight = true, onClick = onDaily)
+            }
+            if (!ent.removeAds && !ent.premium) {
+                Spacer(Modifier.width(10.dp))
+                RemoveAdsButton(prices[BillingManager.REMOVE_ADS], onRemoveAds)
             }
         }
         // top-right: ambience quick toggles
@@ -311,6 +331,19 @@ private fun HomeHud(vm: ReefViewModel, dailyAvailable: Boolean, onDaily: () -> U
                 }
             }
         }
+    }
+}
+
+/** One tap from the tank: the one-time purchase that switches every ad off. */
+@Composable
+private fun RemoveAdsButton(price: String?, onClick: () -> Unit) {
+    Row(
+        Modifier.height(42.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xE6FFD77A), Color(0xE6FFB347)))).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Icon(Icons.Rounded.Block, null, tint = Color(0xFF3A2400), modifier = Modifier.size(18.dp))
+        Text(stringResource(R.string.remove_ads), color = Color(0xFF3A2400), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+        if (price != null) Text(price, color = Color(0xFF6B4300), fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
     }
 }
 

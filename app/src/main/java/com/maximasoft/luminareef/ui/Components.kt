@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Piano
 import androidx.compose.material.icons.rounded.Sailing
+import androidx.compose.material.icons.rounded.SetMeal
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Thunderstorm
@@ -158,6 +159,7 @@ private fun Modifier.matchParentSizeCompat() = this.then(Modifier.size(48.dp))
 fun soundIcon(id: String): ImageVector = when (id) {
     "rain" -> Icons.Rounded.WaterDrop
     "thunder" -> Icons.Rounded.Thunderstorm
+    "aquarium" -> Icons.Rounded.SetMeal
     "bubbles" -> Icons.Rounded.BubbleChart
     "ocean" -> Icons.Rounded.Waves
     "waterfall" -> Icons.Rounded.Water

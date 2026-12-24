@@ -73,6 +73,8 @@
     <string name="premium_pack">Premium-Paket</string>
     <string name="premium_desc">Alle seltenen Fische, Deko und Klänge für immer. Ohne Werbung.</string>
     <string name="buy">Kaufen</string>
+    <string name="one_time_note">Einmaliger Kauf. Kein Abo.</string>
+    <string name="snd_aquarium">Aquarium</string>
     <string name="remove_ads">Werbung entfernen</string>
     <string name="remove_ads_desc">Ein ruhiges Riff ohne Banner oder Videopausen, für immer.</string>
     <string name="ad_free_day">24 h werbefrei</string>

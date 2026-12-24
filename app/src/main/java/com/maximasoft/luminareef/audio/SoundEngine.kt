@@ -53,6 +53,12 @@ class SoundEngine @Inject constructor(@ApplicationContext private val context: C
     private val chime by lazy { ChimeVoice(sr) }
     @Volatile private var chimeRequested = 0
 
+    private val fx by lazy { WaterFx(sr) }
+    private val fxQueue = java.util.concurrent.ConcurrentLinkedQueue<Pair<WaterFx.Fx, Float>>()
+
+    /** Plop, nibble or tap on the glass at [x] (0 left .. 1 right). Silent unless the soundscape is on. */
+    fun effect(kind: WaterFx.Fx, x: Float) { if (_state.value.playing && fxQueue.size < 6) fxQueue.add(kind to x) }
+
     /** Fired when the sleep timer ran out and playback stopped by itself. */
     var onSleepFinished: (() -> Unit)? = null
     /** Fired on any state change (used by the media session). */
@@ -154,6 +160,7 @@ class SoundEngine @Inject constructor(@ApplicationContext private val context: C
         "rain" -> RainVoice(sr)
         "thunder" -> ThunderVoice(sr)
         "bubbles" -> BubblesVoice(sr)
+        "aquarium" -> AquariumVoice(sr)
         "ocean" -> OceanVoice(sr)
         "waterfall" -> WaterfallVoice(sr)
         "forest" -> ForestVoice(sr)
@@ -255,6 +262,11 @@ class SoundEngine @Inject constructor(@ApplicationContext private val context: C
                 if (chimeOn) {
                     chime.render(vl, vr, block)
                     for (i in 0 until block) { l[i] += vl[i] * 0.8f; r[i] += vr[i] * 0.8f; revL[i] += vl[i] * 0.5f; revR[i] += vr[i] * 0.5f }
+                }
+                while (true) { val (k, x) = fxQueue.poll() ?: break; fx.hit(k, x) }
+                if (fx.busy) {
+                    fx.render(vl, vr, block)
+                    for (i in 0 until block) { l[i] += vl[i] * 0.6f; r[i] += vr[i] * 0.6f; revL[i] += vl[i] * 0.2f; revR[i] += vr[i] * 0.2f }
                 }
                 for (i in 0 until block) {
                     reverb.process(revL[i], revR[i], rv)

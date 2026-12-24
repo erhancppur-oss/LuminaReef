@@ -13,7 +13,7 @@ import android.opengl.GLSurfaceView
 @SuppressLint("ViewConstructor")
 class AquaGLView(context: Context, val scene: AquaScene) : GLSurfaceView(context), SensorEventListener {
 
-    val renderer = AquaRenderer(scene)
+    val renderer: ReefRenderer
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private var tilt = 0f
     var tiltEnabled = true
@@ -23,11 +23,7 @@ class AquaGLView(context: Context, val scene: AquaScene) : GLSurfaceView(context
         }
 
     init {
-        setEGLContextClientVersion(2)
-        setEGLConfigChooser(8, 8, 8, 8, 0, 0)
-        preserveEGLContextOnPause = true
-        setRenderer(renderer)
-        renderMode = RENDERMODE_CONTINUOUSLY
+        renderer = ReefRenderer.attach(this, scene)
     }
 
     fun setQuality(fps: Int, scale: Float) {

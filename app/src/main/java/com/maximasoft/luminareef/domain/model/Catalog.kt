@@ -189,6 +189,7 @@ object Catalog {
     )
 
     val sounds: List<SoundKind> = listOf(
+        SoundKind("aquarium", R.string.snd_aquarium, SoundGroup.NATURE, "aquarium"),
         SoundKind("rain", R.string.snd_rain, SoundGroup.NATURE, "rain"),
         SoundKind("thunder", R.string.snd_thunder, SoundGroup.NATURE, "thunder"),
         SoundKind("bubbles", R.string.snd_bubbles, SoundGroup.NATURE, "bubbles"),
