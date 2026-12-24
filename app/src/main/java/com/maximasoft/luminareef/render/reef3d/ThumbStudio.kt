@@ -35,8 +35,8 @@ object ThumbStudio {
     private var white = 0; private var shadow = 0
     @Volatile private var broken = false
 
-    suspend fun render(id: String, variant: Int, px: Int): Bitmap? = if (broken) null else withContext(dispatcher) {
-        runCatching { open(); shoot(id, variant, px) }.onFailure { Log.e(Prog.TAG, "studio", it); broken = true; close() }.getOrNull()
+    suspend fun render(id: String, variant: Int, px: Int, turn: Float? = null): Bitmap? = if (broken) null else withContext(dispatcher) {
+        runCatching { open(); shoot(id, variant, px, turn) }.onFailure { Log.e(Prog.TAG, "studio", it); broken = true; close() }.getOrNull()
     }
 
     private fun open() {
@@ -67,7 +67,7 @@ object ThumbStudio {
         dpy = EGL14.EGL_NO_DISPLAY; ctx = EGL14.EGL_NO_CONTEXT; srf = EGL14.EGL_NO_SURFACE; core = null
     }
 
-    private fun shoot(id: String, variant: Int, px: Int): Bitmap? {
+    private fun shoot(id: String, variant: Int, px: Int, turn: Float?): Bitmap? {
         val c = core!!
         val sp = Catalog.speciesById(id); val dk = Catalog.decorById(id)
         val mesh = c.mesh(if (sp != null) "f:$id" else "d:$id", wait = true)!!
@@ -83,7 +83,7 @@ object ThumbStudio {
         l.sun[0] = 2.3f; l.sun[1] = 2.25f; l.sun[2] = 2.1f; l.front.fill(0.55f); l.ambUp.fill(0.42f); l.ambDn.fill(0.22f); l.causK = 1f; l.sigma.fill(0.05f)
         Matrix.setIdentityM(l.shadowM, 0)
         // fit the model (after its turn) into the frame
-        val b = mesh.bounds; val yaw = if (sp != null) (if (id == "jelly") 0f else 16f) else -18f; val pitch = if (dk != null) 9f else 0f
+        val b = mesh.bounds; val yaw = turn ?: if (sp != null) (if (id == "jelly") 0f else 16f) else -18f; val pitch = if (dk != null) 9f else 0f
         val low = if (dk != null && b[1] < -0.75f) -0.75f else b[1]
         val cx = (b[0] + b[3]) / 2; val cy = (low + b[4]) / 2
         val rot = FloatArray(16); Matrix.setIdentityM(rot, 0); Matrix.rotateM(rot, 0, pitch, 1f, 0f, 0f); Matrix.rotateM(rot, 0, yaw, 0f, 1f, 0f)

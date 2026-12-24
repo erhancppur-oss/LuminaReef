@@ -93,7 +93,7 @@ Lumina Reef, rahatlatıcı uyku sesleriyle birlikte sakin, özenle hazırlanmı�
 
 Lumina Reef ücretsizdir ve yalnızca menü ekranlarında reklam içerir. Reklamları Kaldır ve Premium Paket isteğe bağlı tek seferlik satın alımlardır. Maximasoft tarafından geliştirildi.
 
-## Release notes – 2.0.0 (versionCode 3)
+## Release notes – 2.0.0 (versionCode 4)
 
 **en-US**
 ```

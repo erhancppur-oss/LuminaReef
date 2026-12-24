@@ -1,162 +1,126 @@
 # -*- coding: utf-8 -*-
-"""Draws the Lumina Reef launcher icon (adaptive + legacy + 512 Play icon).
+"""Builds the Lumina Reef launcher icon (adaptive + legacy + 512 Play icon) from renders of the app's own 3D models.
 
+Cut-outs in store/icon_src come from the debug build:
+  adb shell am start -n <pkg>.dev/com.maximasoft.luminareef.GalleryActivity --es shots clown@-30,anemone@0,sea_fan@0,coral_brain@-18
 Run:  python tools/make_icon.py
 """
-import math
 import os
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
-HERE = os.path.dirname(__file__)
-RES = os.path.join(HERE, '..', 'app', 'src', 'main', 'res')
-STORE = os.path.join(HERE, '..', 'store')
-S = 1024  # working size == 108dp adaptive canvas
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RES = os.path.join(ROOT, 'app', 'src', 'main', 'res')
+STORE = os.path.join(ROOT, 'store')
+SRC = os.path.join(STORE, 'icon_src')
+S = 1080  # 108dp canvas at 10 px per dp; launchers show the central 72dp
 
 
-def lerp(a, b, t):
-    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
+def cut(name, width, angle=0.0, flip=False):
+    im = Image.open(os.path.join(SRC, name + '.png')).convert('RGBA')
+    im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox())
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    return im.rotate(angle, Image.BICUBIC, expand=True) if angle else im
+
+
+def grade(im, mul, blur=0.0):
+    """Tints a cut-out towards the water colour so that it sits in the depth of the scene."""
+    r, g, b, a = im.split()
+    r, g, b = (c.point(lambda v, k=k: min(255, int(v * k))) for c, k in zip((r, g, b), mul))
+    out = Image.merge('RGBA', (r, g, b, a))
+    return out.filter(ImageFilter.GaussianBlur(blur)) if blur else out
+
+
+def put(base, im, cx, cy):
+    lay = Image.new('RGBA', base.size, (0, 0, 0, 0))
+    lay.paste(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
+    return Image.alpha_composite(base, lay)
 
 
 def background():
-    img = Image.new('RGBA', (S, S))
-    px = img.load()
-    top, mid, deep = (64, 196, 214), (14, 92, 140), (4, 22, 52)
-    for y in range(S):
-        for x in range(S):
-            t = y / S
-            c = lerp(top, mid, t / 0.45) if t < 0.45 else lerp(mid, deep, (t - 0.45) / 0.55)
-            # radial glow from the upper centre
-            d = math.hypot(x - S * 0.5, y - S * 0.18) / S
-            g = max(0.0, 1 - d * 1.6) ** 2 * 0.35
-            px[x, y] = tuple(min(255, int(c[i] + 255 * g)) for i in range(3)) + (255,)
-    # god rays
-    rays = Image.new('L', (S, S), 0)
-    d = ImageDraw.Draw(rays)
-    for i, (a, w) in enumerate([(-0.55, 60), (-0.25, 90), (0.05, 50), (0.3, 80), (0.6, 55)]):
-        x0 = S * 0.5 + math.sin(a) * S * 0.1
-        x1 = S * 0.5 + math.sin(a) * S * 1.3
-        d.polygon([(x0 - w * 0.3, -10), (x0 + w * 0.3, -10), (x1 + w, S), (x1 - w, S)], fill=48)
-    rays = rays.filter(ImageFilter.GaussianBlur(28))
-    white = Image.new('RGBA', (S, S), (230, 255, 255, 255))
-    img = Image.composite(white, img, rays)
-    # sandy reef silhouette at the bottom
-    dr = ImageDraw.Draw(img)
-    dr.ellipse((-200, S * 0.86, S + 200, S * 1.5), fill=(8, 40, 70, 255))
-    return img
+    y, x = np.mgrid[0:S, 0:S].astype(np.float32) / S
+    top, mid, low = (np.array(c, np.float32) for c in ((70, 226, 236), (8, 128, 178), (4, 44, 96)))
+    t = np.clip((y - 0.12) / 0.4, 0, 1)[..., None]
+    u = np.clip((y - 0.5) / 0.42, 0, 1)[..., None]
+    col = top * (1 - t) + mid * t
+    col = col * (1 - u) + low * u
+    # sun shafts from above, and a pool of light behind the fish
+    ang = np.arctan2(x - 0.42, y + 0.35)
+    rays = sum(a * np.maximum(0, np.cos(ang * f + p)) ** 6 for a, f, p in ((0.8, 23, 0.4), (0.6, 37, 1.9), (0.4, 61, 0.7)))
+    col += (rays * np.clip(1.05 - y * 1.25, 0, 1) * 78)[..., None] * np.array([0.75, 1, 1], np.float32)
+    glow = np.exp(-(((x - 0.5) / 0.30) ** 2 + ((y - 0.45) / 0.22) ** 2))
+    col += (glow * 62)[..., None] * np.array([0.45, 1, 1], np.float32)
+    bg = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).convert('RGBA')
+    bg = put(bg, grade(cut('sea_fan', 560), (0.62, 0.62, 0.95), 1.6), 330, 640)
+    bg = put(bg, grade(cut('coral_brain', 430), (0.32, 0.62, 0.66), 2.2), 800, 850)
+    bg = put(bg, grade(cut('coral_brain', 420, flip=True), (0.22, 0.5, 0.6), 2.2), 240, 930)
+    bg = put(bg, grade(cut('anemone', 600), (1.0, 0.86, 1.0)), 560, 885)
+    # bubbles
+    d = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    q = ImageDraw.Draw(d)
+    for bx, by, r in ((742, 300, 27), (790, 242, 17), (716, 232, 12), (772, 356, 10)):
+        q.ellipse((bx - r, by - r, bx + r, by + r), fill=(200, 250, 255, 60), outline=(235, 255, 255, 235), width=4)
+        q.ellipse((bx - r * .5, by - r * .6, bx - r * .05, by - r * .15), fill=(255, 255, 255, 240))
+    return Image.alpha_composite(bg, d.filter(ImageFilter.GaussianBlur(0.8)))
 
 
 def fish_layer():
-    """A luminous fish: teal→violet body, flowing gold fins."""
-    lay = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    cx, cy = S * 0.54, S * 0.5
-    L = S * 0.36
-    H = S * 0.105
-    mask = Image.new('L', (S, S), 0)
-    md = ImageDraw.Draw(mask)
-    pts = []
-    for i in range(121):
-        t = i / 120 * 2 * math.pi
-        x = math.cos(t)
-        y = math.sin(t) * (0.9 - 0.3 * x) * 0.55
-        pts.append((cx + x * L * 0.5, cy + y * H * 1.9))
-    md.polygon(pts, fill=255)
-    # tail
-    tx = cx - L * 0.47
-    md.polygon([(tx + 20, cy), (tx - L * 0.38, cy - H * 0.95), (tx - L * 0.26, cy), (tx - L * 0.38, cy + H * 0.95)], fill=255)
-    # dorsal / ventral fins
-    md.polygon([(cx - L * 0.15, cy - H * 0.6), (cx - L * 0.02, cy - H * 1.35), (cx + L * 0.2, cy - H * 0.75)], fill=255)
-    md.polygon([(cx - L * 0.1, cy + H * 0.55), (cx + L * 0.0, cy + H * 1.15), (cx + L * 0.16, cy + H * 0.6)], fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(2))
+    f = cut('clown', 612, 7)
+    rgb = ImageEnhance.Color(f.convert('RGB')).enhance(1.12)
+    f = Image.merge('RGBA', (*ImageEnhance.Contrast(rgb).enhance(1.06).split(), f.getchannel('A')))
+    lay = put(Image.new('RGBA', (S, S), (0, 0, 0, 0)), f, 540, 520)
+    # soft shadow keeps the fish clear of the reef at small sizes
+    a = ImageChops.offset(lay.getchannel('A'), 0, 20).filter(ImageFilter.GaussianBlur(20)).point(lambda v: int(v * 0.42))
+    sh = Image.merge('RGBA', (Image.new('L', (S, S), 0), Image.new('L', (S, S), 24), Image.new('L', (S, S), 56), a))
+    return Image.alpha_composite(sh, lay), lay
 
-    grad = Image.new('RGBA', (S, S))
-    gp = grad.load()
-    c1, c2, c3 = (120, 255, 236), (124, 196, 255), (190, 150, 255)
-    for y in range(S):
-        for x in range(S):
-            t = (x - (cx - L)) / (L * 1.6)
-            t = min(1, max(0, t))
-            c = lerp(c3, c2, t / 0.5) if t < 0.5 else lerp(c2, c1, (t - 0.5) / 0.5)
-            v = (y - cy) / (H * 2)
-            k = 1.0 - max(0, v) * 0.5 + max(0, -v) * 0.25
-            gp[x, y] = tuple(min(255, int(c[i] * k)) for i in range(3)) + (255,)
-    body = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    body.paste(grad, (0, 0), mask)
 
-    # outer glow
-    glow = Image.new('RGBA', (S, S), (150, 255, 240, 0))
-    glow.putalpha(mask.filter(ImageFilter.GaussianBlur(36)).point(lambda v: int(v * 0.75)))
-    lay = Image.alpha_composite(lay, glow)
-    lay = Image.alpha_composite(lay, body)
+def mono(fish):
+    """Themed icon: launchers use only the alpha, so the white bands and the eye are cut out of the shape."""
+    r, g, b, a = (np.asarray(c, np.float32) for c in fish.split())
+    band = np.clip((b - 95) / 50, 0, 1)
+    m = Image.fromarray((a * (1 - band)).astype(np.uint8)).filter(ImageFilter.MedianFilter(9))
+    w = Image.new('L', (S, S), 255)
+    return Image.merge('RGBA', (w, w, w, m))
 
-    d = ImageDraw.Draw(lay)
-    # glowing stripes
-    for k, off in enumerate([0.05, 0.2]):
-        x = cx + L * off
-        stripe = Image.new('L', (S, S), 0)
-        ImageDraw.Draw(stripe).arc((x - H * 0.5, cy - H * 0.85, x + H * 0.5, cy + H * 0.85), 270 - 70, 270 + 70 + 180, fill=255, width=14)
-    for k, off in enumerate([-0.02, 0.16]):
-        x = cx + L * off
-        d.line([(x, cy - H * 0.75), (x - 10, cy), (x, cy + H * 0.72)], fill=(255, 255, 255, 170), width=10, joint='curve')
-    # eye
-    ex, ey = cx + L * 0.33, cy - H * 0.12
-    d.ellipse((ex - 26, ey - 26, ex + 26, ey + 26), fill=(255, 255, 255, 255))
-    d.ellipse((ex - 14, ey - 14, ex + 14, ey + 14), fill=(10, 30, 60, 255))
-    d.ellipse((ex - 6, ey - 12, ex + 2, ey - 4), fill=(255, 255, 255, 255))
-    # gloss
-    gl = Image.new('L', (S, S), 0)
-    ImageDraw.Draw(gl).ellipse((cx - L * 0.2, cy - H * 0.75, cx + L * 0.35, cy - H * 0.25), fill=110)
-    gl = ImageChops.multiply(gl.filter(ImageFilter.GaussianBlur(16)), mask)
-    white = Image.new('RGBA', (S, S), (255, 255, 255, 0))
-    white.putalpha(gl)
-    lay = Image.alpha_composite(lay, white)
 
-    # bubbles
-    d = ImageDraw.Draw(lay)
-    for bx, by, r in [(0.70, 0.36, 20), (0.74, 0.28, 14), (0.69, 0.22, 10), (0.77, 0.40, 8)]:
-        x, y = S * bx, S * by
-        d.ellipse((x - r, y - r, x + r, y + r), outline=(220, 255, 255, 230), width=5)
-        d.ellipse((x - r * 0.45, y - r * 0.55, x - r * 0.05, y - r * 0.15), fill=(255, 255, 255, 220))
-    return lay
+def masked(im, n, shape):
+    out = im.resize((n, n), Image.LANCZOS)
+    m = Image.new('L', (n * 4, n * 4), 0)
+    d = ImageDraw.Draw(m)
+    box = (0, 0, n * 4 - 1, n * 4 - 1)
+    d.ellipse(box, fill=255) if shape == 'round' else d.rounded_rectangle(box, radius=n * 4 * 0.22, fill=255)
+    out.putalpha(m.resize((n, n), Image.LANCZOS))
+    return out
 
 
 def main():
     bg = background()
-    fg = fish_layer()
-    # adaptive layers: 108dp canvas, art kept in the 66dp safe zone (fish already sized for that)
-    sizes = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
-    full = Image.alpha_composite(bg, fg)
-    # legacy icon: crop the central 72/108 and round the corners
-    crop = int(S * 18 / 108)
-    legacy = full.crop((crop, crop, S - crop, S - crop))
-    for name, k in sizes.items():
+    fg, fish = fish_layer()
+    mo = mono(fish)
+    crop = S * 18 // 108
+    legacy = Image.alpha_composite(bg, fg).crop((crop, crop, S - crop, S - crop))
+    for name, k in {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}.items():
         folder = os.path.join(RES, 'mipmap-' + name)
         os.makedirs(folder, exist_ok=True)
-        a = int(108 * k)
-        bg.convert('RGB').resize((a, a), Image.LANCZOS).save(os.path.join(folder, 'ic_launcher_background.png'))
-        fg.resize((a, a), Image.LANCZOS).save(os.path.join(folder, 'ic_launcher_foreground.png'))
-        n = int(48 * k)
-        sq = legacy.resize((n, n), Image.LANCZOS)
-        m = Image.new('L', (n * 4, n * 4), 0)
-        ImageDraw.Draw(m).rounded_rectangle((0, 0, n * 4 - 1, n * 4 - 1), radius=n * 4 * 0.22, fill=255)
-        sq.putalpha(m.resize((n, n), Image.LANCZOS))
-        sq.save(os.path.join(folder, 'ic_launcher.png'))
-        r = legacy.resize((n, n), Image.LANCZOS)
-        m = Image.new('L', (n * 4, n * 4), 0)
-        ImageDraw.Draw(m).ellipse((0, 0, n * 4 - 1, n * 4 - 1), fill=255)
-        r.putalpha(m.resize((n, n), Image.LANCZOS))
-        r.save(os.path.join(folder, 'ic_launcher_round.png'))
-    any_dir = os.path.join(RES, 'mipmap-anydpi-v26')
-    os.makedirs(any_dir, exist_ok=True)
+        a, n = int(108 * k), int(48 * k)
+        for im, f in ((bg.convert('RGB'), 'background'), (fg, 'foreground'), (mo, 'monochrome')):
+            im.resize((a, a), Image.LANCZOS).save(os.path.join(folder, 'ic_launcher_%s.png' % f), optimize=True)
+        masked(legacy, n, 'square').save(os.path.join(folder, 'ic_launcher.png'), optimize=True)
+        masked(legacy, n, 'round').save(os.path.join(folder, 'ic_launcher_round.png'), optimize=True)
     xml = ('<?xml version="1.0" encoding="utf-8"?>\n'
            '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
            '    <background android:drawable="@mipmap/ic_launcher_background" />\n'
            '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
-           '    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />\n'
+           '    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />\n'
            '</adaptive-icon>\n')
+    any_dir = os.path.join(RES, 'mipmap-anydpi-v26')
+    os.makedirs(any_dir, exist_ok=True)
     for n in ('ic_launcher.xml', 'ic_launcher_round.xml'):
-        open(os.path.join(any_dir, n), 'w').write(xml)
-    os.makedirs(STORE, exist_ok=True)
-    legacy.convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(STORE, 'icon-512.png'))
+        open(os.path.join(any_dir, n), 'w', newline='\n').write(xml)
+    legacy.convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(STORE, 'icon-512.png'), optimize=True)
     print('icon done')
 
 
